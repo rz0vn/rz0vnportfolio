@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
-  <meta name="description" content="rz0vn — Manager, Moderator, and QA Tester. Focused on helping communities and testing games." />
-  <title>rz0vn's portfolio — Community Manager, Moderator & QA Tester </title>
+  <meta name="description" content="rz0vn — Explore my Portfolio! Focused on helping communities and testing games." />
+  <title>rz0vn's portfolio — Manager, Moderator & QA Tester </title>
   <style>
     :root {
       color-scheme: dark;
@@ -120,6 +120,27 @@
     .project-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--text); font-size: .88rem; font-weight: 700; }
     .project-link:hover { color: var(--accent); }
 
+    /* Current & past work showcase */
+    .work-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .work-group { padding: 24px; border: 1px solid var(--line); border-radius: 24px; background: rgba(17, 27, 46, .54); }
+    .work-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .work-group-heading h3 { margin: 0; font-size: 1.25rem; letter-spacing: -.025em; }
+    .work-group-kicker { color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .work-list { display: grid; gap: 14px; }
+    .work-card { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, rgba(21,34,56,.9), rgba(17,27,46,.78)); }
+    .work-card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; }
+    .work-status { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 9px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .work-status.current { color: var(--accent); background: rgba(184,243,107,.1); border: 1px solid rgba(184,243,107,.25); }
+    .work-status.past { color: #c6d2e5; background: rgba(166,184,211,.09); border: 1px solid var(--line); }
+    .work-category { color: var(--muted); font-size: .76rem; }
+    .work-card h4 { margin: 14px 0 4px; font-size: 1.12rem; letter-spacing: -.02em; }
+    .work-organization { margin: 0 0 12px; color: var(--accent); font-size: .86rem; font-weight: 650; }
+    .work-card p:not(.work-organization) { margin: 0; color: var(--muted); font-size: .88rem; }
+    .work-details { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 15px; color: #8998af; font-size: .76rem; }
+    .work-details span { display: inline-flex; align-items: center; gap: 6px; }
+    .work-placeholder-note { margin-top: 22px; padding: 13px 15px; border: 1px dashed rgba(184,243,107,.28); border-radius: 14px; color: #a9b6ca; font-size: .82rem; }
+    .work-placeholder-note strong { color: var(--accent); }
+
     /* Experience */
     .experience-list { border-top: 1px solid var(--line); }
     .experience-item { display: grid; grid-template-columns: .65fr 1.35fr; gap: 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
@@ -182,6 +203,8 @@
     .contact-note { margin-top: 14px; color: #8290a7; font-size: .82rem; }
     @media (max-width: 850px) { .approach-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 650px) { .approach-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) { .work-columns { grid-template-columns: 1fr; } }
+    @media (max-width: 650px) { .work-group { padding: 18px; } .work-card { padding: 17px; } }
 
   </style>
 </head>
@@ -196,6 +219,7 @@
       <nav class="nav-links" id="primary-navigation" aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#expertise">Expertise</a>
+        <a href="#work">Current &amp; Past Work</a>
         <a href="#approach">Approach</a>
         <a class="nav-cta" href="#contact">Let’s connect <span aria-hidden="true">↗</span></a>
       </nav>
@@ -223,7 +247,7 @@
         <div class="profile-card" aria-label="rz0vn profile monogram">
           <div class="profile-monogram" aria-hidden="true">rz</div>
           <div class="profile-caption">
-            <div><strong>rz0vn</strong><span>Communication • Trust • Quality • Responsibility</span></div>
+            <div><strong>rz0vn</strong><span>Management • Moderation • QA Testing</span></div>
             <span class="spark" aria-hidden="true">✳</span>
           </div>
         </div>
@@ -270,6 +294,102 @@
             <p>Testing games carefully, identifying unexpected behavior, and documenting reports in a clear, professional way.</p>
             <div class="tags"><span class="tag">Functional testing</span><span class="tag">Exploratory testing</span><span class="tag">Bug reporting</span><span class="tag">Regression checks</span></div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      CURRENT & PAST WORK — CUSTOMIZATION GUIDE
+      Replace the placeholder titles, organization names, dates, descriptions, and focus areas below.
+      To add another item, copy one complete <article class="work-card">...</article> block.
+      Keep current projects in the Current Work group and completed roles/projects in Past Work.
+    -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Experience &amp; contributions</span>
+          <h2>Current &amp; past work.</h2>
+          <p>A snapshot of the communities, teams, and projects I contribute to now, along with previous work. Replace these starter cards with your real roles and examples.</p>
+        </div>
+
+        <div class="work-columns">
+          <section class="work-group" aria-labelledby="current-work-heading">
+            <div class="work-group-heading">
+              <div>
+                <span class="work-group-kicker">01 / In progress</span>
+                <h3 id="current-work-heading">Current Work</h3>
+              </div>
+              <span class="work-status current">Ongoing</span>
+            </div>
+            <div class="work-list">
+              <article class="work-card">
+                <div class="work-card-top">
+                  <span class="work-status current">Current</span>
+                  <span class="work-category">Moderation</span>
+                </div>
+                <h4>TOYBOX</h4>
+                <p class="work-organization">https://discord.gg/toyboxofficial</p>
+                <p>I am currently working for ToyBox and My resposibility is to help moderate their discord server and support players in-game whenever it is needed.</p>
+                <div class="work-details">
+                  <span>◷ Timeframe: 12/09/2026 – Present</span>
+                  <span>✳ Focus: Discord Moderation & In-Game Support.</span>
+                </div>
+              </article>
+
+              <article class="work-card">
+                <div class="work-card-top">
+                  <span class="work-status current">Current</span>
+                  <span class="work-category">Moderation & QA Testing</span>
+                </div>
+                <h4>Takla Studios & Takla Production</h4>
+                <p class="work-organization">https://discord.gg/F6C2BFqKn6 & https://discord.gg/rHjTSMrmt8</p>
+                <p>I am currently working for both of these servers as a moderator and QA Tester. My job is to help moderate their server and test their upcoming updates whenever it is necessary.</p>
+                <div class="work-details">
+                  <span>◷ Timeframe: Estimated for about 1-2 years – Present</span>
+                  <span>✳ Focus: Discord Moderation & QA Testing.</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="work-group" aria-labelledby="past-work-heading">
+            <div class="work-group-heading">
+              <div>
+                <span class="work-group-kicker">02 / Retired</span>
+                <h3 id="past-work-heading">Past Work</h3>
+              </div>
+              <span class="work-status past">Previous</span>
+            </div>
+            <div class="work-list">
+              <article class="work-card">
+                <div class="work-card-top">
+                  <span class="work-status past">Past</span>
+                  <span class="work-category">Management & Moderation</span>
+                </div>
+                <h4>Sailor Piece</h4>
+                <p class="work-organization">https://discord.gg/sailorpiece</p>
+                <p>Before I retired from Sailor Piece, The roles I held was Art Manager & Senior Moderator. As an Art Manager, My job was to manage the artists and review art applications. If they passed, I was to accept them. As a Senior Moderator, My job was to moderate their discord server.</p>
+                <div class="work-details">
+                  <span>◷ Timeframe: 7-8 Months</span>
+                  <span>✳ Focus: Management & Discord Moderation</span>
+                </div>
+              </article>
+
+              <article class="work-card">
+                <div class="work-card-top">
+                  <span class="work-status past">Past</span>
+                  <span class="work-category">QA Testing</span>
+                </div>
+                <h4>Hood Modded</h4>
+                <p class="work-organization">https://discord.gg/hoodmodded</p>
+                <p>Before I retired from Hood Modded, The role I held was QA Tester. As a QA Tester, My job was to test their upcoming updates for their game.</p>
+                <div class="work-details">
+                  <span>◷ Timeframe: 1-2 Months</span>
+                  <span>✳ Focus: QA Testing</span>
+                </div>
+              </article>
+            </div>
+          </section>
         </div>
       </div>
     </section>
