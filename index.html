@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
   <meta name="description" content="rz0vn — Explore my Portfolio! Focused on helping communities and testing games." />
   <title>rz0vn's portfolio — Manager, Moderator & QA Tester </title>
   <style>
@@ -206,6 +208,40 @@
     @media (max-width: 850px) { .work-columns { grid-template-columns: 1fr; } }
     @media (max-width: 650px) { .work-group { padding: 18px; } .work-card { padding: 17px; } }
 
+
+    /* Custom portfolio imagery */
+    .profile-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .25s ease; }
+    .profile-card.has-image .profile-photo { opacity:1; }
+    .profile-card.has-image .profile-monogram { display:none; }
+    .profile-card.has-image { background:linear-gradient(180deg, transparent 35%, rgba(7,12,22,.68)); }
+    .profile-card.has-image::before, .profile-card.has-image::after { z-index:0; }
+    .profile-card.has-image .profile-caption { z-index:2; }
+    .work-image-wrap { position:relative; display:grid; place-items:center; height:164px; margin-bottom:16px; overflow:hidden; border:1px solid var(--line); border-radius:13px; background:linear-gradient(135deg,#263d5d,#17243a); }
+    .work-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .2s ease; }
+    .work-image-wrap.image-loaded .work-image { opacity:1; }
+    .work-image-fallback { color:rgba(243,246,252,.88); font-size:clamp(1.4rem,4vw,2.3rem); font-weight:900; letter-spacing:-.06em; text-shadow:0 8px 24px rgba(0,0,0,.35); }
+    .work-image-wrap.image-loaded .work-image-fallback { display:none; }
+    .music-panel, .vouch-panel { padding:clamp(22px,4vw,34px); border:1px solid var(--line); border-radius:24px; background:linear-gradient(145deg,rgba(21,34,56,.9),rgba(17,27,46,.82)); }
+    .music-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; margin-top:18px; }
+    .music-url, .vouch-form textarea { width:100%; padding:13px 15px; border:1px solid var(--line); border-radius:13px; color:var(--text); background:rgba(8,14,26,.6); font:inherit; }
+    .music-url { min-width:0; }
+    .music-help, .music-status, .vouch-status { color:var(--muted); font-size:.84rem; }
+    .music-status, .vouch-status { min-height:1.5em; margin-top:10px; }
+    .music-embed { margin-top:20px; overflow:hidden; border-radius:14px; }
+    .music-embed iframe { display:block; width:100%; min-height:152px; border:0; background:#080e1a; }
+    .vouch-auth-row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:18px 0; }
+    .vouch-form { display:grid; gap:12px; margin:20px 0 28px; }
+    .vouch-form[hidden], [hidden] { display:none !important; }
+    .vouch-form textarea { min-height:112px; resize:vertical; }
+    .vouch-list { display:grid; gap:12px; }
+    .vouch-item { display:grid; grid-template-columns:42px minmax(0,1fr); gap:13px; padding:16px; border:1px solid var(--line); border-radius:16px; background:rgba(8,14,26,.42); }
+    .vouch-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; background:var(--panel-soft); }
+    .vouch-item strong { display:block; line-height:1.35; }
+    .vouch-date { color:#8290a7; font-size:.76rem; }
+    .vouch-message { margin:7px 0 0; color:#d3dceb; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .vouch-empty { color:var(--muted); padding:12px 0; }
+    @media (max-width:650px) { .music-controls { grid-template-columns:1fr; } .music-controls .button { width:100%; } }
+
   </style>
 </head>
 <body>
@@ -220,6 +256,8 @@
         <a href="#about">About</a>
         <a href="#expertise">Expertise</a>
         <a href="#work">Current &amp; Past Work</a>
+        <a href="#music">Music</a>
+        <a href="#vouches">Vouches</a>
         <a href="#approach">Approach</a>
         <a class="nav-cta" href="#contact">Let’s connect <span aria-hidden="true">↗</span></a>
       </nav>
@@ -244,7 +282,8 @@
             <a class="button button-secondary" href="#contact">Get in touch</a>
           </div>
         </div>
-        <div class="profile-card" aria-label="rz0vn profile monogram">
+        <div class="profile-card" aria-label="rz0vn profile image">
+          <img class="profile-photo" id="profile-photo" alt="rz0vn profile" />
           <div class="profile-monogram" aria-hidden="true">rz</div>
           <div class="profile-caption">
             <div><strong>rz0vn</strong><span>Management • Moderation • QA Testing</span></div>
@@ -304,6 +343,27 @@
       To add another item, copy one complete <article class="work-card">...</article> block.
       Keep current projects in the Current Work group and completed roles/projects in Past Work.
     -->
+
+    <section class="section" id="music">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Listen while you explore</span>
+          <h2>Portfolio soundtrack.</h2>
+          <p>Choose a Spotify track, album, or playlist, or a YouTube video or playlist. Playback is controlled by the embedded player.</p>
+        </div>
+        <div class="music-panel">
+          <label class="eyebrow" for="music-url">Spotify or YouTube link</label>
+          <div class="music-controls">
+            <input class="music-url" id="music-url" type="url" placeholder="Paste a Spotify or YouTube link..." autocomplete="off" />
+            <button class="button button-primary" id="load-music" type="button">Load music</button>
+          </div>
+          <p class="music-help">Use a Spotify share URL (open.spotify.com) or YouTube video/playlist URL. Your selection is saved in this browser. To set a default for everyone, edit MUSIC_CONFIG.defaultUrl in the script.</p>
+          <div class="music-status" id="music-status" role="status" aria-live="polite">No soundtrack loaded yet.</div>
+          <div class="music-embed" id="music-embed"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="work">
       <div class="container">
         <div class="section-heading">
@@ -323,6 +383,10 @@
             </div>
             <div class="work-list">
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="TOYBOX image">
+                  <img class="work-image" data-image-key="toybox" alt="TOYBOX work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">TOYBOX</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status current">Current</span>
                   <span class="work-category">Moderation</span>
@@ -337,6 +401,10 @@
               </article>
 
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="Takla Studios image">
+                  <img class="work-image" data-image-key="takla-studios" alt="Takla Studios work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">Takla Studios</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status current">Current</span>
                   <span class="work-category">Moderation & QA Testing</span>
@@ -351,6 +419,10 @@
               </article>
 
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="Takla Production image">
+                  <img class="work-image" data-image-key="takla-production" alt="Takla Production work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">Takla Production</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status current">Current</span>
                   <span class="work-category">Moderation & QA Testing</span>
@@ -376,6 +448,10 @@
             </div>
             <div class="work-list">
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="Sailor Piece image">
+                  <img class="work-image" data-image-key="sailor-piece" alt="Sailor Piece work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">Sailor Piece</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status past">Past</span>
                   <span class="work-category">Management & Moderation</span>
@@ -390,6 +466,10 @@
               </article>
 
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="Atlantic Studios image">
+                  <img class="work-image" data-image-key="atlantic-studios" alt="Atlantic Studios work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">Atlantic Studios</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status past">Past</span>
                   <span class="work-category">QA Testing</span>
@@ -404,6 +484,10 @@
               </article>
               
               <article class="work-card">
+                <div class="work-image-wrap" aria-label="Hood Modded image">
+                  <img class="work-image" data-image-key="hood-modded" alt="Hood Modded work image" loading="lazy" />
+                  <div class="work-image-fallback" aria-hidden="true">Hood Modded</div>
+                </div>
                 <div class="work-card-top">
                   <span class="work-status past">Past</span>
                   <span class="work-category">QA Testing</span>
@@ -418,6 +502,34 @@
               </article>
             </div>
           </section>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section" id="vouches">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Community feedback</span>
+          <h2>Vouches.</h2>
+          <p>Worked with me before? Sign in with Discord to leave one. Your Discord password is never requested by this portfolio.</p>
+        </div>
+        <div class="vouch-panel">
+          <div class="vouch-auth-row">
+            <a class="button button-primary" id="discord-sign-in" href="/api/auth/discord/login">Sign in with Discord</a>
+            <button class="button button-secondary" id="discord-sign-out" type="button" hidden>Sign out</button>
+            <span class="vouch-status" id="vouch-auth-status" role="status" aria-live="polite">Checking Discord sign-in…</span>
+          </div>
+          <form class="vouch-form" id="vouch-form" hidden>
+            <label class="eyebrow" for="vouch-message">Write your vouch</label>
+            <textarea id="vouch-message" name="message" minlength="5" maxlength="500" placeholder="Share what it was like working with rz0vn…" required></textarea>
+            <div class="vouch-auth-row">
+              <button class="button button-primary" type="submit">Post vouch</button>
+              <span class="vouch-status" id="vouch-submit-status" role="status" aria-live="polite"></span>
+            </div>
+            <p class="music-help">One vouch per Discord account. Maximum 500 characters.</p>
+          </form>
+          <div class="vouch-list" id="vouch-list" aria-live="polite"><p class="vouch-empty">Loading vouches…</p></div>
         </div>
       </div>
     </section>
@@ -506,6 +618,149 @@
         menuButton.textContent = 'Menu';
       });
     });
+
+
+    // Site-owner settings: replace these files with your images, one for each work card.
+    const SITE_CONFIG = {
+      profileImage: "/images/profile.jpg",
+      workImages: {
+        "toybox": "/images/work/toybox.jpg",
+        "takla-studios": "/images/work/takla-studios.jpg",
+        "takla-production": "/images/work/takla-production.jpg",
+        "sailor-piece": "/images/work/sailor-piece.jpg",
+        "atlantic-studios": "/images/work/atlantic-studios.jpg",
+        "hood-modded": "/images/work/hood-modded.jpg"
+      }
+    };
+    // Add a Spotify or YouTube share URL here to preload a site-wide default soundtrack.
+    const MUSIC_CONFIG = { defaultUrl: "" };
+
+    const profilePhoto = document.getElementById("profile-photo");
+    if (profilePhoto && SITE_CONFIG.profileImage) {
+      profilePhoto.addEventListener("load", () => profilePhoto.closest(".profile-card").classList.add("has-image"), { once:true });
+      profilePhoto.addEventListener("error", () => profilePhoto.closest(".profile-card").classList.remove("has-image"), { once:true });
+      profilePhoto.src = SITE_CONFIG.profileImage;
+    }
+    document.querySelectorAll(".work-image[data-image-key]").forEach((image) => {
+      const imagePath = SITE_CONFIG.workImages[image.dataset.imageKey];
+      if (!imagePath) return;
+      image.addEventListener("load", () => image.closest(".work-image-wrap").classList.add("image-loaded"), { once:true });
+      image.addEventListener("error", () => image.closest(".work-image-wrap").classList.remove("image-loaded"), { once:true });
+      image.src = imagePath;
+    });
+
+    function getMusicEmbed(rawUrl) {
+      let url;
+      try { url = new URL(rawUrl.trim()); } catch { return null; }
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      if (host === "open.spotify.com") {
+        const parts = url.pathname.split("/").filter(Boolean);
+        const offset = parts[0] === "embed" ? 1 : 0;
+        const type = parts[offset], id = parts[offset + 1];
+        if (!["track","album","playlist","artist","episode","show"].includes(type) || !id) return null;
+        return { provider:"Spotify", src:`https://open.spotify.com/embed/${type}/${encodeURIComponent(id)}?utm_source=generator`, height:(type === "track" || type === "episode") ? 152 : 352 };
+      }
+      if (["youtube.com","m.youtube.com","music.youtube.com","youtu.be","youtube-nocookie.com"].includes(host)) {
+        let videoId = "", playlistId = url.searchParams.get("list") || "";
+        if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+        else if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+        else if (/^\/(embed|shorts|live)\//.test(url.pathname)) videoId = url.pathname.split("/")[2] || "";
+        if (videoId && !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return null;
+        if (playlistId && !/^[A-Za-z0-9_-]{6,80}$/.test(playlistId)) return null;
+        if (!videoId && !playlistId) return null;
+        const path = videoId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}` : "https://www.youtube-nocookie.com/embed/videoseries";
+        const params = new URLSearchParams({ autoplay:"0", controls:"1", rel:"0", playsinline:"1" });
+        if (playlistId) params.set("list", playlistId);
+        return { provider:"YouTube", src:`${path}?${params.toString()}`, height:315 };
+      }
+      return null;
+    }
+    const musicInput = document.getElementById("music-url");
+    const musicButton = document.getElementById("load-music");
+    const musicStatus = document.getElementById("music-status");
+    const musicEmbed = document.getElementById("music-embed");
+    function loadMusic(rawUrl, saveSelection = true) {
+      const embed = getMusicEmbed(rawUrl || "");
+      if (!embed) { musicEmbed.replaceChildren(); musicStatus.textContent = "That link is not supported. Paste a Spotify or YouTube share link."; return; }
+      const frame = document.createElement("iframe");
+      frame.src = embed.src; frame.title = `${embed.provider} music player`; frame.height = String(embed.height);
+      frame.loading = "lazy"; frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      frame.referrerPolicy = "strict-origin-when-cross-origin"; frame.allowFullscreen = true;
+      musicEmbed.replaceChildren(frame);
+      musicStatus.textContent = `${embed.provider} player loaded. Press Play in the player to start listening.`;
+      if (saveSelection) { try { localStorage.setItem("rz0vnMusicUrl", rawUrl.trim()); } catch {} }
+    }
+    let savedMusicUrl = "";
+    try { savedMusicUrl = localStorage.getItem("rz0vnMusicUrl") || ""; } catch {}
+    const initialMusicUrl = savedMusicUrl || MUSIC_CONFIG.defaultUrl;
+    if (musicInput && initialMusicUrl) musicInput.value = initialMusicUrl;
+    musicButton?.addEventListener("click", () => loadMusic(musicInput.value));
+    musicInput?.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); loadMusic(musicInput.value); } });
+    if (initialMusicUrl) loadMusic(initialMusicUrl, false);
+
+    // The API, not the browser, verifies Discord sessions and authorizes vouch submissions.
+    const vouchList = document.getElementById("vouch-list");
+    const vouchForm = document.getElementById("vouch-form");
+    const vouchMessage = document.getElementById("vouch-message");
+    const vouchAuthStatus = document.getElementById("vouch-auth-status");
+    const vouchSubmitStatus = document.getElementById("vouch-submit-status");
+    const discordSignIn = document.getElementById("discord-sign-in");
+    const discordSignOut = document.getElementById("discord-sign-out");
+
+    function renderVouches(items) {
+      vouchList.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("p"); empty.className = "vouch-empty";
+        empty.textContent = "No vouches yet. Be the first to leave one after signing in with Discord.";
+        vouchList.append(empty); return;
+      }
+      for (const item of items) {
+        const card = document.createElement("article"); card.className = "vouch-item";
+        const avatar = document.createElement("img"); avatar.className = "vouch-avatar"; avatar.alt = ""; avatar.loading = "lazy";
+        avatar.src = item.avatarUrl || "https://cdn.discordapp.com/embed/avatars/0.png";
+        const body = document.createElement("div");
+        const heading = document.createElement("strong"); heading.textContent = item.username || "Discord user";
+        const date = document.createElement("span"); date.className = "vouch-date";
+        const created = new Date(item.createdAt); date.textContent = Number.isNaN(created.getTime()) ? "" : created.toLocaleDateString();
+        const message = document.createElement("p"); message.className = "vouch-message"; message.textContent = item.message || "";
+        body.append(heading, date, message); card.append(avatar, body); vouchList.append(card);
+      }
+    }
+    async function refreshVouches() {
+      try {
+        const response = await fetch("/api/vouches", { headers:{ Accept:"application/json" } });
+        if (!response.ok) throw new Error("Service unavailable");
+        const data = await response.json(); renderVouches(Array.isArray(data.vouches) ? data.vouches : []);
+      } catch {
+        vouchList.replaceChildren(); const message = document.createElement("p");
+        message.className = "vouch-empty"; message.textContent = "Vouches will appear here after the site database is configured."; vouchList.append(message);
+      }
+    }
+    async function refreshDiscordSession() {
+      try {
+        const response = await fetch("/api/auth/me", { headers:{ Accept:"application/json" } });
+        if (!response.ok) throw new Error("Session unavailable");
+        const data = await response.json(), user = data.user;
+        discordSignIn.hidden = !!user; discordSignOut.hidden = !user; vouchForm.hidden = !user;
+        vouchAuthStatus.textContent = user ? `Signed in as ${user.globalName || user.username}.` : "Sign in with Discord to post a vouch.";
+      } catch {
+        discordSignIn.hidden = false; discordSignOut.hidden = true; vouchForm.hidden = true;
+        vouchAuthStatus.textContent = "Discord vouch sign-in needs to be configured by the site owner.";
+      }
+    }
+    vouchForm?.addEventListener("submit", async (event) => {
+      event.preventDefault(); vouchSubmitStatus.textContent = "Posting…";
+      try {
+        const response = await fetch("/api/vouches", { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ message:vouchMessage.value.trim() }) });
+        const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to post your vouch.");
+        vouchMessage.value = ""; vouchSubmitStatus.textContent = "Your vouch has been posted."; await refreshVouches();
+      } catch (error) { vouchSubmitStatus.textContent = error.message || "Unable to post your vouch."; }
+    });
+    discordSignOut?.addEventListener("click", async () => {
+      try { await fetch("/api/auth/logout", { method:"POST" }); await refreshDiscordSession(); }
+      catch { vouchAuthStatus.textContent = "Unable to sign out right now."; }
+    });
+    refreshDiscordSession(); refreshVouches();
 
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>
