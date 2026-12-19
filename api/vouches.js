@@ -26,6 +26,10 @@ export default async function handler(req, res) {
         return sendJson(res, 401, { error: "Sign in with Discord before posting a vouch." });
       }
 
+      if (req.body?.accepted !== true) {
+        return sendJson(res, 400, { error: "Please accept the Terms of Service and acknowledge the Privacy Policy before posting." });
+      }
+
       const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
       if (message.length < 5 || message.length > 500) {
         return sendJson(res, 400, { error: "Your vouch must be between 5 and 500 characters." });
