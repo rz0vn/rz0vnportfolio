@@ -242,6 +242,17 @@
     .vouch-empty { color:var(--muted); padding:12px 0; }
     @media (max-width:650px) { .music-controls { grid-template-columns:1fr; } .music-controls .button { width:100%; } }
 
+  
+    .policy-page { min-height: 100vh; }
+    .policy-main { padding: 76px 0 100px; }
+    .policy-card { max-width: 900px; margin: 0 auto; padding: clamp(24px, 5vw, 54px); border: 1px solid var(--line); border-radius: var(--radius); background: rgba(17,27,46,.88); box-shadow: var(--shadow); }
+    .policy-card h1 { margin: 10px 0 8px; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -.045em; }
+    .policy-card h2 { margin: 30px 0 8px; font-size: 1.2rem; }
+    .policy-card p, .policy-card li { color: var(--muted); }
+    .policy-card a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .policy-back { display: inline-flex; margin-top: 28px; color: var(--accent); font-weight: 700; }
+    .policy-footer-links { display:flex; flex-wrap:wrap; gap:18px; }
+
   </style>
 </head>
 <body>
@@ -520,6 +531,13 @@
             <button class="button button-secondary" id="discord-sign-out" type="button" hidden>Sign out</button>
             <span class="vouch-status" id="vouch-auth-status" role="status" aria-live="polite">Checking Discord sign-in…</span>
           </div>
+          <p class="music-help" style="margin:14px 0 0;">
+            By submitting a vouch, you agree to the
+            <a href="/terms.html" style="color:var(--accent);text-decoration:underline;">Terms of Service</a>
+            and acknowledge the
+            <a href="/privacy.html" style="color:var(--accent);text-decoration:underline;">Privacy Policy</a>.
+            Your Discord username, avatar, vouch, and submission date will be publicly displayed.
+          </p>
           <form class="vouch-form" id="vouch-form" hidden>
             <label class="eyebrow" for="vouch-message">Write your vouch</label>
             <textarea id="vouch-message" name="message" minlength="5" maxlength="500" placeholder="Share what it was like working with rz0vn…" required></textarea>
@@ -597,6 +615,8 @@
       <div class="social-links">
         <a href="#home">Back to top ↑</a>
         <a href="mailto:rz0vnn1@gmail.com">Email ↗</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
       </div>
     </div>
   </footer>
