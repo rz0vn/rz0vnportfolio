@@ -212,7 +212,8 @@
             <form class="vouch-form" id="vouch-form" hidden>
               <label class="eyebrow-v3" for="vouch-message">Write your vouch</label>
               <textarea id="vouch-message" name="message" minlength="5" maxlength="500" placeholder="Share what it was like working with rz0vn…" required></textarea>
-              <div class="vouch-form-bottom"><span>5–500 characters · One vouch per account</span><button class="button button-glow" type="submit">Post vouch <span>↗</span></button></div>
+              <label class="vouch-consent" for="vouch-acceptance"><input id="vouch-acceptance" name="acceptance" type="checkbox" required /><span>I have read and agree to the <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a> and acknowledge the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span></label>
+              <div class="vouch-form-bottom"><span>5–500 characters · One vouch per account</span><button class="button button-glow" id="post-vouch-button" type="submit" disabled>Post vouch <span>↗</span></button></div>
               <span class="vouch-status" id="vouch-submit-status" role="status" aria-live="polite"></span>
             </form>
             <p class="vouch-legal">By signing in with Discord or submitting a vouch, you agree to the <a href="/terms-of-service">Terms of Service</a> and acknowledge the <a href="/privacy-policy">Privacy Policy</a>. Your Discord username, avatar, vouch, and submission date will be publicly displayed.</p>
@@ -356,6 +357,8 @@
     const vouchList = document.getElementById("vouch-list");
     const vouchForm = document.getElementById("vouch-form");
     const vouchMessage = document.getElementById("vouch-message");
+    const vouchAcceptance = document.getElementById("vouch-acceptance");
+    const postVouchButton = document.getElementById("post-vouch-button");
     const vouchAuthStatus = document.getElementById("vouch-auth-status");
     const vouchSubmitStatus = document.getElementById("vouch-submit-status");
     const discordSignIn = document.getElementById("discord-sign-in");
@@ -402,12 +405,15 @@
         vouchAuthStatus.textContent = "Discord vouch sign-in needs to be configured by the site owner.";
       }
     }
+    vouchAcceptance?.addEventListener("change", () => { postVouchButton.disabled = !vouchAcceptance.checked; });
     vouchForm?.addEventListener("submit", async (event) => {
-      event.preventDefault(); vouchSubmitStatus.textContent = "Posting…";
+      event.preventDefault();
+      if (!vouchAcceptance?.checked) { vouchSubmitStatus.textContent = "Please accept the Terms of Service and acknowledge the Privacy Policy before posting."; return; }
+      vouchSubmitStatus.textContent = "Posting…";
       try {
-        const response = await fetch("/api/vouches", { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ message:vouchMessage.value.trim() }) });
+        const response = await fetch("/api/vouches", { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ message:vouchMessage.value.trim(), accepted:true }) });
         const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to post your vouch.");
-        vouchMessage.value = ""; vouchSubmitStatus.textContent = "Your vouch has been posted."; await refreshVouches();
+        vouchMessage.value = ""; vouchAcceptance.checked = false; postVouchButton.disabled = true; vouchSubmitStatus.textContent = "Your vouch has been posted."; await refreshVouches();
       } catch (error) { vouchSubmitStatus.textContent = error.message || "Unable to post your vouch."; }
     });
     discordSignOut?.addEventListener("click", async () => {
