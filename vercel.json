@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms.html"
+    }
+  ]
+}
