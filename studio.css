@@ -12,7 +12,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .topbar{position:sticky;top:0;z-index:40;background:rgba(8,5,17,.78);border-bottom:1px solid rgba(216,180,254,.13);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .topbar-inner{width:min(1400px,calc(100% - 64px));min-height:82px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:32px}
 .wordmark{display:inline-flex;align-items:center;gap:12px;flex-shrink:0}
-.wordmark-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#ead5ff,#a855f7 52%,#4c1d95);box-shadow:0 0 30px rgba(168,85,247,.35);color:#160820;font:700 1.55rem var(--display);font-style:italic}
+.wordmark-symbol {width: 42px; height 42px; object-fit: contain; display: block; border-radius: 8px; background: transparent; box-shadow: 0 0 20px rgba(38, 124, 255, 0.25);
 .wordmark-name{font:700 1.24rem var(--display);letter-spacing:-.055em}
 .wordmark-dot{color:#c084fc}
 .nav-links{display:flex;align-items:center;gap:clamp(12px,1.8vw,27px);color:#c7b7d9;font-size:.87rem}
