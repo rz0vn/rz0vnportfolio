@@ -357,8 +357,8 @@
 
       const currentGroup = currentGrid.closest(".work-group-v3");
       const pastGroup = pastGrid.closest(".work-group-v3");
-      currentGroup.hidden = counters.current === 0;
-      pastGroup.hidden = counters.past === 0;
+      currentGroup.style.display = counters.current === 0 ? "none" : "";
+      pastGroup.style.display = counters.past === 0 ? "none" : "";
     }
 
     fetch("/api/experience", { headers: { Accept: "application/json" }, cache: "no-store" })
