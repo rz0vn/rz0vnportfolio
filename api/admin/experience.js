@@ -48,7 +48,13 @@ function validate(body) {
 export default async function handler(req, res) {
   const admin = requireAdmin(req, res);
   if (!admin) return;
-  if (!requireSameOrigin(req)) return sendJson(res, 403, { error: "Request origin was not allowed." });
+  if (!["GET", "POST", "PUT", "DELETE"].includes(req.method)) {
+    res.setHeader("Allow", "GET, POST, PUT, DELETE");
+    return sendJson(res, 405, { error: "Method not allowed." });
+  }
+  if (req.method !== "GET" && !requireSameOrigin(req)) {
+    return sendJson(res, 403, { error: "Request origin was not allowed." });
+  }
 
   try {
     const sql = getSql();
