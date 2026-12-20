@@ -491,8 +491,11 @@
       if (!embed) { musicEmbed.replaceChildren(); musicStatus.textContent = "That link is not supported. Paste a Spotify or YouTube share link."; return; }
       const frame = document.createElement("iframe");
       frame.src = embed.src; frame.title = `${embed.provider} music player`; frame.height = String(embed.height);
+      frame.width = "100%";
+      frame.style.cssText = "display:block;width:100%;min-width:100%;max-width:100%;height:" + embed.height + "px;border:0;box-sizing:border-box;background:#050b19";
       frame.loading = "lazy"; frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       frame.referrerPolicy = "strict-origin-when-cross-origin"; frame.allowFullscreen = true;
+      musicEmbed.style.cssText = "display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;border-radius:8px";
       musicEmbed.replaceChildren(frame);
       musicStatus.textContent = `${embed.provider} player loaded. Press Play in the player to start listening.`;
       if (saveSelection) { try { localStorage.setItem("rz0vnMusicUrl", rawUrl.trim()); } catch {} }
