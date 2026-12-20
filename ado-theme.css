@@ -121,3 +121,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
   .expertise-card-v3:hover,.work-card-v3:hover,.button:hover{transform:none}
   .work-card-v3:hover .work-image{transform:none}
 }
+
+
+/* Mobile music player: let the player column fill the available width. */
+@media(max-width:820px){
+  .music-layout-v3{align-items:stretch}
+  .music-heading-v3,.music-player-v3,.music-controls,.music-embed{width:100%;min-width:0}
+  .music-embed iframe{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+}
