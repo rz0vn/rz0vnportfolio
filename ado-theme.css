@@ -129,3 +129,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
   .music-heading-v3,.music-player-v3,.music-controls,.music-embed{width:100%;min-width:0}
   .music-embed iframe{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 }
+
+
+/* Mobile vouch form containment: keep form controls inside the compose panel. */
+*,*::before,*::after{box-sizing:border-box}
+@media(max-width:600px){
+  .vouch-layout-v3,.vouch-compose-v3,.vouch-feed-v3,.vouch-form{min-width:0;max-width:100%}
+  .vouch-compose-v3,.vouch-feed-v3{width:100%;overflow:hidden}
+  .vouch-form{width:100%}
+  .vouch-form textarea,
+  .vouch-form input,
+  .vouch-form select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .vouch-consent{width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+  .vouch-consent label,.vouch-consent span{min-width:0;overflow-wrap:anywhere}
+}
