@@ -55,3 +55,16 @@ The owner dashboard now includes an Experience editor.
 - Existing work entries are copied into the database the first time the experience API is used. The one-time migration marker prevents deleted entries from being re-seeded.
 - The public portfolio loads these records dynamically. If the database feed is unavailable, the original static HTML cards remain as a fallback.
 - Existing image files and their paths are carried forward. To replace an image, upload the new file to the repository using your normal GitHub workflow, then enter its site-relative path in the dashboard (for example `/images/new-project.webp`). Direct browser file uploads are not part of this phase.
+
+## Phase 3 — Profile, availability, and announcements
+
+The dashboard now includes a Profile & announcements section.
+
+- Change the availability state and the label shown in the homepage hero.
+- Edit the hero introduction and the lead sentence in the About section.
+- Publish or hide a short public announcement above the homepage.
+- Announcements are plain text and limited to 500 characters. They are hidden when the announcement toggle is off; the saved text is retained.
+- The settings are stored in the Neon database and served through a public read-only endpoint. Only the owner-authorized Discord session can update them.
+- The existing profile image, Ado-inspired artwork, music player, experience entries, and project images are not changed by these controls.
+
+The settings table is created automatically by the API. The matching table definition is also included in `schema.sql`.
