@@ -42,7 +42,7 @@ The API applies the `is_visible` column migration automatically and idempotently
 
 ## Current dashboard scope
 
-The first dashboard stage includes owner-only authentication, overview counts, and vouch moderation. Experience editing and profile/availability controls are planned for subsequent roadmap stages. Existing public portfolio work entries and image paths are not changed by this stage.
+The dashboard includes owner-only authentication, overview counts, vouch moderation, experience editing, and profile/availability controls. Existing public portfolio work entries and image paths are preserved by the initial database seed.
 
 
 ## Phase 2 — Experience editor
