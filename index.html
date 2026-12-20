@@ -6,12 +6,31 @@
   <meta name="theme-color" content="#030817" />
   <meta name="description" content="rz0vn — Management, moderation, and QA testing. An independent portfolio with an Ado-inspired visual theme." />
   <link rel="icon" href="/images/adoicon2.png" />
+  <link rel="preload" as="image" href="/images/adoicon2.png" fetchpriority="high" />
   <link rel="apple-touch-icon" href="/images/adoicon2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/ado-theme.css?v=1" />
   <title>rz0vn — Personal Portfolio</title>
+  <style>
+    .work-case-study{margin-top:14px;border-top:1px solid rgba(101,230,255,.16);padding-top:11px}
+    .work-case-study summary{color:#83eaff;font-size:.76rem;font-weight:700;cursor:pointer;list-style:none}
+    .work-case-study summary::-webkit-details-marker{display:none}
+    .work-case-study summary::after{content:"＋";float:right;color:#f13c59}
+    .work-case-study[open] summary::after{content:"−"}
+    .work-case-study-content{padding:10px 0 2px}
+    .work-case-study-content h5{margin:10px 0 4px;color:#dff8ff;font:600 .78rem var(--display)}
+    .work-case-study-content p{margin:0;color:#9eb3cf;font-size:.76rem;line-height:1.65;white-space:pre-wrap}
+    .site-announcement{padding:12px 22px;text-align:center;background:linear-gradient(90deg,rgba(21,94,239,.22),rgba(241,60,89,.16));border-bottom:1px solid rgba(101,230,255,.2);color:#eaf5ff;font-size:.82rem;line-height:1.5}
+    .site-announcement[hidden]{display:none}
+    .live-label[data-availability="available"]{border-color:rgba(52,211,153,.42);background:rgba(6,78,59,.28);color:#a7f3d0}
+    .live-label[data-availability="available"] .live-dot{background:#34d399;box-shadow:0 0 12px rgba(52,211,153,.65)}
+    .live-label[data-availability="limited"]{border-color:rgba(243,201,105,.42);background:rgba(120,83,12,.24);color:#fde68a}
+    .live-label[data-availability="limited"] .live-dot{background:#f3c969;box-shadow:0 0 12px rgba(243,201,105,.55)}
+    .live-label[data-availability="unavailable"]{border-color:rgba(241,60,89,.48);background:rgba(127,12,36,.28);color:#fecdd3}
+    .live-label[data-availability="unavailable"] .live-dot{background:#f13c59;box-shadow:0 0 12px rgba(241,60,89,.6)}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,15 +54,17 @@
     </div>
   </header>
 
+  <div id="site-announcement" class="site-announcement" role="status" hidden></div>
+
   <main id="main">
     <section class="hero-v3" id="home">
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-grid-v3 page-width">
         <div class="hero-copy-v3">
-          <div class="live-label"><span class="live-dot"></span> MANAGEMENT • MODERATION • QA TESTING</div>
+          <div class="live-label" id="availability-label" data-availability="available"><span class="live-dot"></span> <span id="availability-text">MANAGEMENT • MODERATION • QA TESTING</span></div>
           <p class="hero-kicker">WELCOME TO MY PORTFOLIO</p>
           <h1>Making digital<br />spaces <span>better.</span></h1>
-          <p class="hero-description">I’m <strong>rz0vn</strong> — focused on helping online communities run smoothly, supporting their members, and testing game experiences with care.</p>
+          <p class="hero-description">I’m <strong>rz0vn</strong> — <span id="hero-description">focused on helping online communities run smoothly, supporting their members, and testing game experiences with care.</span></p>
           <div class="hero-specialties" aria-label="Specialties">
             <span>Management</span><span>Moderation</span><span>QA Testing</span>
           </div>
@@ -86,7 +107,7 @@
           <h2>Good communities<br />don’t happen <em>by accident.</em></h2>
         </div>
         <div class="about-copy">
-          <p class="about-lead">They’re built through communication, trust, quality, and responsibility.</p>
+          <p class="about-lead" id="about-lead">They’re built through communication, trust, quality, and responsibility.</p>
           <p>I bring together a people-first approach to community care and a detail-oriented mindset for product quality.</p>
           <p>As a Manager and Moderator, I focus on encouraging constructive participation, communicating expectations clearly, and helping maintain spaces where people feel respected. As a QA Tester, I test games with curiosity and find any bugs to report or just to test games for any upcoming updates.</p>
           <p>Across all three areas, I value consistency, clear communication, responsibility, and trust.</p>
@@ -259,18 +280,31 @@
     const menuButton = document.querySelector('.menu-toggle');
     const navigation = document.querySelector('.nav-links');
 
-    menuButton.addEventListener('click', () => {
-      const isOpen = navigation.classList.toggle('open');
+    function setNavigationOpen(isOpen) {
+      navigation.classList.toggle('open', isOpen);
       menuButton.setAttribute('aria-expanded', String(isOpen));
       menuButton.textContent = isOpen ? 'Close' : 'Menu';
+    }
+    menuButton.addEventListener('click', () => {
+      setNavigationOpen(menuButton.getAttribute('aria-expanded') !== 'true');
     });
-
     navigation.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navigation.classList.remove('open');
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.textContent = 'Menu';
-      });
+      link.addEventListener('click', () => setNavigationOpen(false));
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navigation.classList.contains('open')) {
+        setNavigationOpen(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!navigation.contains(event.target) && !menuButton.contains(event.target) && navigation.classList.contains('open')) {
+        setNavigationOpen(false);
+      }
+    });
+    // Decode non-critical images asynchronously so they do not delay text and controls.
+    document.querySelectorAll('img:not(.hero-art)').forEach(image => {
+      if (!image.hasAttribute('decoding')) image.decoding = 'async';
     });
 
 
@@ -287,6 +321,124 @@
         "rise": "/images/risework1.webp",
       }
     };
+    // Public profile, availability, and announcement settings are managed by the owner.
+    fetch("/api/site-settings", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Site settings unavailable")))
+      .then(data => {
+        const settings = data.settings || {};
+        const hero = document.getElementById("hero-description");
+        const about = document.getElementById("about-lead");
+        const availability = document.getElementById("availability-label");
+        const availabilityText = document.getElementById("availability-text");
+        const announcement = document.getElementById("site-announcement");
+        if (hero && settings.heroDescription) hero.textContent = settings.heroDescription;
+        if (about && settings.aboutLead) about.textContent = settings.aboutLead;
+        if (availability && availabilityText) {
+          availability.dataset.availability = settings.availability || "available";
+          availabilityText.textContent = settings.availabilityLabel || "Currently available for opportunities";
+        }
+        if (announcement && settings.announcementEnabled && settings.announcement) {
+          announcement.textContent = settings.announcement;
+          announcement.hidden = false;
+        }
+      })
+      .catch(() => { /* Keep the original page copy if settings cannot load. */ });
+
+    // Experience entries are managed in the private owner dashboard. Keep the
+    // original HTML cards as a graceful fallback if the database is unavailable.
+    function renderExperienceCards(items) {
+      const currentGrid = document.querySelector("#work .work-group-v3:not(.past-group-v3) .work-grid-v3");
+      const pastGrid = document.querySelector("#work .past-group-v3 .work-grid-v3");
+      if (!currentGrid || !pastGrid || !Array.isArray(items)) return;
+      currentGrid.replaceChildren();
+      pastGrid.replaceChildren();
+
+      const makeElement = (tag, className, text) => {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      };
+
+      const ordered = [...items].sort((a, b) =>
+        a.status === b.status ? Number(a.sortOrder) - Number(b.sortOrder) : a.status === "current" ? -1 : 1
+      );
+      const counters = { current: 0, past: 0 };
+      for (const item of ordered) {
+        const status = item.status === "past" ? "past" : "current";
+        counters[status] += 1;
+        const card = makeElement("article", "work-card-v3");
+        const imageWrap = makeElement("div", "work-image-wrap");
+        const image = makeElement("img", "work-image");
+        image.alt = (item.title || "Project") + " work image";
+        image.loading = "lazy";
+        image.addEventListener("load", () => imageWrap.classList.add("image-loaded"), { once: true });
+        image.addEventListener("error", () => imageWrap.classList.remove("image-loaded"), { once: true });
+        if (typeof item.imagePath === "string" &&
+            ((item.imagePath.startsWith("/") && !item.imagePath.startsWith("//") && !item.imagePath.includes("..")) ||
+             /^https:\/\//i.test(item.imagePath))) image.src = item.imagePath;
+        imageWrap.append(image, makeElement("div", "work-image-fallback", item.title || "PROJECT"));
+        imageWrap.append(makeElement("span", "image-index", status.toUpperCase() + " / " + String(counters[status]).padStart(2, "0")));
+
+        const body = makeElement("div", "work-card-body");
+        const meta = makeElement("div", "work-card-meta");
+        const pill = makeElement("span", "status-pill " + (status === "current" ? "current-pill" : "past-pill"));
+        if (status === "current") pill.append(makeElement("i"));
+        pill.append(document.createTextNode(status === "current" ? " Current" : " Past"));
+        meta.append(pill, makeElement("span", "", item.category || ""));
+        body.append(meta, makeElement("h4", "", item.title || "Untitled project"));
+
+        if (item.orgUrl) {
+          try {
+            const url = new URL(item.orgUrl);
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              const link = makeElement("a", "work-organization", url.hostname.replace(/^www\./, "") + " ↗");
+              link.href = url.href;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              body.append(link);
+            }
+          } catch { /* Invalid external links are omitted. */ }
+        } else {
+          body.append(makeElement("span", "work-organization", "I am unable to provide a link."));
+        }
+
+        body.append(makeElement("p", "", item.description || ""));
+        const caseFields = [
+          ["Project overview", item.caseStudyOverview],
+          ["Responsibilities", item.caseStudyResponsibilities],
+          ["Outcomes & lessons", item.caseStudyOutcomes]
+        ].filter(([, value]) => typeof value === "string" && value.trim());
+        if (caseFields.length) {
+          const caseStudy = makeElement("details", "work-case-study");
+          const summary = makeElement("summary", "", "Explore case study");
+          const content = makeElement("div", "work-case-study-content");
+          for (const [heading, value] of caseFields) {
+            content.append(makeElement("h5", "", heading));
+            content.append(makeElement("p", "", value));
+          }
+          caseStudy.append(summary, content);
+          body.append(caseStudy);
+        }
+        const details = makeElement("div", "work-details");
+        details.append(makeElement("span", "", "◷ " + (item.period || "")));
+        details.append(makeElement("span", "", "✳ " + (item.role || "")));
+        body.append(details);
+        card.append(imageWrap, body);
+        (status === "current" ? currentGrid : pastGrid).append(card);
+      }
+
+      const currentGroup = currentGrid.closest(".work-group-v3");
+      const pastGroup = pastGrid.closest(".work-group-v3");
+      currentGroup.style.display = counters.current === 0 ? "none" : "";
+      pastGroup.style.display = counters.past === 0 ? "none" : "";
+    }
+
+    fetch("/api/experience", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Experience feed unavailable")))
+      .then(data => renderExperienceCards(data.experience))
+      .catch(() => { /* Leave the original, pre-rendered cards in place. */ });
+
     // Add a Spotify or YouTube share URL here to preload a site-wide default soundtrack.
     const MUSIC_CONFIG = { defaultUrl: "https://open.spotify.com/track/3e2LmLRigD7wkWc080ij5V?si=c43fcae68e1046e4" };
 
@@ -339,8 +491,11 @@
       if (!embed) { musicEmbed.replaceChildren(); musicStatus.textContent = "That link is not supported. Paste a Spotify or YouTube share link."; return; }
       const frame = document.createElement("iframe");
       frame.src = embed.src; frame.title = `${embed.provider} music player`; frame.height = String(embed.height);
+      frame.width = "100%";
+      frame.style.cssText = "display:block;width:100%;min-width:100%;max-width:100%;height:" + embed.height + "px;border:0;box-sizing:border-box;background:#050b19";
       frame.loading = "lazy"; frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       frame.referrerPolicy = "strict-origin-when-cross-origin"; frame.allowFullscreen = true;
+      musicEmbed.style.cssText = "display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;border-radius:8px";
       musicEmbed.replaceChildren(frame);
       musicStatus.textContent = `${embed.provider} player loaded. Press Play in the player to start listening.`;
       if (saveSelection) { try { localStorage.setItem("rz0vnMusicUrl", rawUrl.trim()); } catch {} }
@@ -421,6 +576,38 @@
       catch { vouchAuthStatus.textContent = "Unable to sign out right now."; }
     });
     refreshDiscordSession(); refreshVouches();
+
+    // Anonymous aggregate analytics: count page loads and meaningful section visits.
+    // No cookies, local storage, visitor IDs, IP storage, or fingerprinting are used.
+    function recordPortfolioEvent(event, section = "") {
+      try {
+        fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ event, section }),
+          keepalive: true
+        }).catch(() => {});
+      } catch { /* Analytics must never interfere with the portfolio. */ }
+    }
+    recordPortfolioEvent("page_view");
+    const analyticsSections = ["about", "expertise", "work", "music", "vouches", "contact"];
+    if ("IntersectionObserver" in window) {
+      const seenSections = new Set();
+      const sectionObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const section = entry.target.id;
+          if (entry.isIntersecting && !seenSections.has(section)) {
+            seenSections.add(section);
+            recordPortfolioEvent("section_view", section);
+            sectionObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.25 });
+      analyticsSections.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) sectionObserver.observe(element);
+      });
+    }
 
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>

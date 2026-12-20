@@ -4,12 +4,20 @@ import { readSession, requireSameOrigin, sendJson } from "../lib/http.js";
 export default async function handler(req, res) {
   try {
     const sql = getSql();
+    await sql`
+      ALTER TABLE portfolio_vouches
+        ADD COLUMN IF NOT EXISTS terms_version TEXT,
+        ADD COLUMN IF NOT EXISTS privacy_version TEXT,
+        ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT TRUE
+    `;
 
     if (req.method === "GET") {
       const vouches = await sql`
         SELECT username, avatar_url AS "avatarUrl", message,
                created_at AS "createdAt"
         FROM portfolio_vouches
+        WHERE is_visible = TRUE
         ORDER BY created_at DESC
         LIMIT 50
       `;
@@ -30,26 +38,17 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: "Please accept the Terms of Service and acknowledge the Privacy Policy before posting." });
       }
 
-      const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
-      if (message.length < 5 || message.length > 500) {
+      const message = typeof req.body?.message === "string" ? req.body.message.normalize("NFC").trim() : "";
+      if (message.length < 5 || message.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(message)) {
         return sendJson(res, 400, { error: "Your vouch must be between 5 and 500 characters." });
       }
-
-      // Idempotent upgrade for existing databases. Consent evidence stays private
-      // on the vouch row and is never selected by the public GET endpoint.
-      await sql`
-        ALTER TABLE portfolio_vouches
-          ADD COLUMN IF NOT EXISTS terms_version TEXT,
-          ADD COLUMN IF NOT EXISTS privacy_version TEXT,
-          ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ
-      `;
 
       const inserted = await sql`
         INSERT INTO portfolio_vouches
           (discord_id, username, avatar_url, message, terms_version, privacy_version, accepted_at)
         VALUES
           (${user.id}, ${user.username}, ${user.avatarUrl}, ${message},
-           ${"2026-12-19-v1"}, ${"2026-12-19-v1"}, NOW())
+           ${"2026-12-19-v1"}, ${"2026-12-20-v2"}, NOW())
         ON CONFLICT (discord_id) DO NOTHING
         RETURNING username, avatar_url AS "avatarUrl", message,
                   created_at AS "createdAt"

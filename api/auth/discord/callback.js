@@ -3,7 +3,8 @@ import {
   createSessionToken,
   getRequestUrl,
   parseCookies,
-  setCookie
+  setCookie,
+  constantTimeEqual
 } from "../../../lib/http.js";
 
 export default async function handler(req, res) {
@@ -26,13 +27,16 @@ export default async function handler(req, res) {
   }
 
   const url = getRequestUrl(req);
+  const cookies = parseCookies(req);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const savedState = parseCookies(req).rz0vn_oauth_state;
+  const savedState = cookies.rz0vn_oauth_state;
+  const nextPath = cookies.rz0vn_oauth_next === "/admin" ? "/admin" : "/#vouches";
   clearCookie(res, "rz0vn_oauth_state");
+  clearCookie(res, "rz0vn_oauth_next");
 
   const failUrl = new URL("/?vouchAuth=failed#vouches", APP_ORIGIN).toString();
-  if (url.searchParams.get("error") || !code || !state || !savedState || state !== savedState) {
+  if (url.searchParams.get("error") || !code || !state || !savedState || !constantTimeEqual(state, savedState)) {
     return res.redirect(302, failUrl);
   }
 
@@ -75,7 +79,7 @@ export default async function handler(req, res) {
     };
 
     setCookie(res, "rz0vn_session", createSessionToken(user), 604800);
-    return res.redirect(302, new URL("/#vouches", APP_ORIGIN).toString());
+    return res.redirect(302, new URL(nextPath, APP_ORIGIN).toString());
   } catch (error) {
     console.error("Discord OAuth callback failed:", error.message);
     return res.redirect(302, failUrl);
