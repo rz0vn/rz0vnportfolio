@@ -48,7 +48,7 @@ export default async function handler(req, res) {
           (discord_id, username, avatar_url, message, terms_version, privacy_version, accepted_at)
         VALUES
           (${user.id}, ${user.username}, ${user.avatarUrl}, ${message},
-           ${"2026-12-19-v1"}, ${"2026-12-19-v1"}, NOW())
+           ${"2026-12-19-v1"}, ${"2026-12-20-v2"}, NOW())
         ON CONFLICT (discord_id) DO NOTHING
         RETURNING username, avatar_url AS "avatarUrl", message,
                   created_at AS "createdAt"
