@@ -287,6 +287,85 @@
         "rise": "/images/risework1.webp",
       }
     };
+    // Experience entries are managed in the private owner dashboard. Keep the
+    // original HTML cards as a graceful fallback if the database is unavailable.
+    function renderExperienceCards(items) {
+      const currentGrid = document.querySelector("#work .work-group-v3:not(.past-group-v3) .work-grid-v3");
+      const pastGrid = document.querySelector("#work .past-group-v3 .work-grid-v3");
+      if (!currentGrid || !pastGrid || !Array.isArray(items)) return;
+      currentGrid.replaceChildren();
+      pastGrid.replaceChildren();
+
+      const makeElement = (tag, className, text) => {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      };
+
+      const ordered = [...items].sort((a, b) =>
+        a.status === b.status ? Number(a.sortOrder) - Number(b.sortOrder) : a.status === "current" ? -1 : 1
+      );
+      const counters = { current: 0, past: 0 };
+      for (const item of ordered) {
+        const status = item.status === "past" ? "past" : "current";
+        counters[status] += 1;
+        const card = makeElement("article", "work-card-v3");
+        const imageWrap = makeElement("div", "work-image-wrap");
+        const image = makeElement("img", "work-image");
+        image.alt = (item.title || "Project") + " work image";
+        image.loading = "lazy";
+        image.addEventListener("load", () => imageWrap.classList.add("image-loaded"), { once: true });
+        image.addEventListener("error", () => imageWrap.classList.remove("image-loaded"), { once: true });
+        if (typeof item.imagePath === "string" &&
+            ((item.imagePath.startsWith("/") && !item.imagePath.startsWith("//") && !item.imagePath.includes("..")) ||
+             /^https:\/\//i.test(item.imagePath))) image.src = item.imagePath;
+        imageWrap.append(image, makeElement("div", "work-image-fallback", item.title || "PROJECT"));
+        imageWrap.append(makeElement("span", "image-index", status.toUpperCase() + " / " + String(counters[status]).padStart(2, "0")));
+
+        const body = makeElement("div", "work-card-body");
+        const meta = makeElement("div", "work-card-meta");
+        const pill = makeElement("span", "status-pill " + (status === "current" ? "current-pill" : "past-pill"));
+        if (status === "current") pill.append(makeElement("i"));
+        pill.append(document.createTextNode(status === "current" ? " Current" : " Past"));
+        meta.append(pill, makeElement("span", "", item.category || ""));
+        body.append(meta, makeElement("h4", "", item.title || "Untitled project"));
+
+        if (item.orgUrl) {
+          try {
+            const url = new URL(item.orgUrl);
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              const link = makeElement("a", "work-organization", url.hostname.replace(/^www\./, "") + " ↗");
+              link.href = url.href;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              body.append(link);
+            }
+          } catch { /* Invalid external links are omitted. */ }
+        } else {
+          body.append(makeElement("span", "work-organization", "I am unable to provide a link."));
+        }
+
+        body.append(makeElement("p", "", item.description || ""));
+        const details = makeElement("div", "work-details");
+        details.append(makeElement("span", "", "◷ " + (item.period || "")));
+        details.append(makeElement("span", "", "✳ " + (item.role || "")));
+        body.append(details);
+        card.append(imageWrap, body);
+        (status === "current" ? currentGrid : pastGrid).append(card);
+      }
+
+      const currentGroup = currentGrid.closest(".work-group-v3");
+      const pastGroup = pastGrid.closest(".work-group-v3");
+      currentGroup.hidden = counters.current === 0;
+      pastGroup.hidden = counters.past === 0;
+    }
+
+    fetch("/api/experience", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Experience feed unavailable")))
+      .then(data => renderExperienceCards(data.experience))
+      .catch(() => { /* Leave the original, pre-rendered cards in place. */ });
+
     // Add a Spotify or YouTube share URL here to preload a site-wide default soundtrack.
     const MUSIC_CONFIG = { defaultUrl: "https://open.spotify.com/track/3e2LmLRigD7wkWc080ij5V?si=c43fcae68e1046e4" };
 
