@@ -178,12 +178,9 @@
       document.getElementById("overview-view").classList.toggle("hidden-view", name !== "overview");
       document.getElementById("vouches-view").classList.toggle("hidden-view", name !== "vouches");
       document.getElementById("experience-view").classList.toggle("hidden-view", name !== "experience");
-      document.getElementById("coming-view").classList.toggle("hidden-view", name !== "profile");
+      document.getElementById("profile-view").classList.toggle("hidden-view", name !== "profile");
       if (name === "experience") loadExperience().catch(error => setNotice(error.message, true));
-      if (name === "profile") {
-        document.getElementById("coming-title").textContent = "Profile & availability.";
-        document.getElementById("coming-description").textContent = "The next stage will let you update profile information, availability, and announcements from this dashboard.";
-      }
+      if (name === "profile") loadProfile().catch(error => setNotice(error.message, true));
     }
     document.querySelectorAll(".side-link[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
     document.querySelectorAll(".filter-button").forEach(button => button.addEventListener("click", () => {
