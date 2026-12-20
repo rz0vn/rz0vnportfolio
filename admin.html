@@ -73,7 +73,7 @@
           <article class="stat-card"><span>PUBLICLY VISIBLE</span><strong id="stat-visible">—</strong></article>
           <article class="stat-card"><span>HIDDEN</span><strong id="stat-hidden">—</strong></article>
         </div>
-        <section class="admin-panel"><div class="panel-heading"><div><h2>Dashboard roadmap</h2><p>Features will be added in safe, testable stages.</p></div><span class="status-tag">PHASE 03</span></div>
+        <section class="admin-panel"><div class="panel-heading"><div><h2>Dashboard roadmap</h2><p>Features will be added in safe, testable stages.</p></div><span class="status-tag">PHASE 05</span></div>
           <div class="vouch-admin-list">
             <div class="vouch-admin-item"><span class="side-icon">✓</span><div><strong>Secure owner access</strong><p class="vouch-admin-message">Discord sign-in with a server-side owner ID check.</p></div></div>
             <div class="vouch-admin-item"><span class="side-icon">✓</span><div><strong>Vouch moderation</strong><p class="vouch-admin-message">Hide, restore, or permanently delete public vouches.</p></div></div>
@@ -92,7 +92,7 @@
       </section>
 
       <section id="experience-view" class="hidden-view">
-        <div class="admin-heading"><div><p class="eyebrow-v3">WORKSPACE / EXPERIENCE</p><h1>Manage your work.</h1><p>Edit the Current and Past Work cards shown on your public portfolio.</p></div><button class="button button-outline" id="refresh-experience" type="button">Refresh ↻</button></div>
+        <div class="admin-heading"><div><p class="eyebrow-v3">WORKSPACE / EXPERIENCE</p><h1>Manage your work.</h1><p>Edit Current/Past Work cards and add optional project case studies for visitors.</p></div><button class="button button-outline" id="refresh-experience" type="button">Refresh ↻</button></div>
         <div class="experience-layout">
           <section class="admin-panel">
             <div class="panel-heading"><div><h2>Your experience entries</h2><p>Changes appear on the public portfolio after saving.</p></div><span class="status-tag" id="experience-count">0 entries</span></div>
@@ -109,7 +109,11 @@
               </div>
               <label>Category label<input id="experience-category" maxlength="120" placeholder="e.g. MODERATION & QA" /></label>
               <label>Organization link<input id="experience-url" type="url" maxlength="500" placeholder="https://..." /></label>
-              <label>Description<textarea id="experience-description" maxlength="2000" required placeholder="Describe your responsibilities and contribution…"></textarea></label>
+              <label>Short card description<textarea id="experience-description" maxlength="2000" required placeholder="A concise summary shown on the project card…"></textarea></label>
+              <div class="panel-heading" style="margin:12px 0 0"><div><h2>Optional case study</h2><p>These details appear in an expandable section on the public project card. Leave fields blank if you do not have details to share.</p></div></div>
+              <label>Project overview<textarea id="experience-case-overview" maxlength="2000" placeholder="What was the project or team focused on?"></textarea></label>
+              <label>Your responsibilities<textarea id="experience-case-responsibilities" maxlength="2000" placeholder="Describe the work you personally handled."></textarea></label>
+              <label>Outcomes / lessons learned<textarea id="experience-case-outcomes" maxlength="2000" placeholder="Share verified outcomes, improvements, or lessons. Do not include confidential information."></textarea></label>
               <div class="form-two">
                 <label>Time period<input id="experience-period" maxlength="120" placeholder="e.g. 2025 – Present" /></label>
                 <label>Role / responsibilities<input id="experience-role" maxlength="160" placeholder="e.g. Discord Moderation" /></label>
@@ -313,6 +317,9 @@
       category: document.getElementById("experience-category"),
       orgUrl: document.getElementById("experience-url"),
       description: document.getElementById("experience-description"),
+      caseStudyOverview: document.getElementById("experience-case-overview"),
+      caseStudyResponsibilities: document.getElementById("experience-case-responsibilities"),
+      caseStudyOutcomes: document.getElementById("experience-case-outcomes"),
       period: document.getElementById("experience-period"),
       role: document.getElementById("experience-role"),
       imagePath: document.getElementById("experience-image")
