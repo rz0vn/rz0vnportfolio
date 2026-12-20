@@ -101,7 +101,7 @@
           <section class="admin-panel">
             <div class="panel-heading"><div><h2 id="experience-form-title">Add an entry</h2><p>Keep descriptions accurate and up to date.</p></div></div>
             <form id="experience-form" class="experience-form">
-              <input type="hidden" id="experience-id" />
+              <input type="hidden" id="experience-id" /><input type="hidden" id="experience-image-key" />
               <label>Project / organization name<input id="experience-title" maxlength="100" required placeholder="e.g. TOYBOX" /></label>
               <div class="form-two">
                 <label>Section<select id="experience-status" required><option value="current">Current work</option><option value="past">Past work</option></select></label>
@@ -235,6 +235,7 @@
 
     const experienceFields = {
       id: document.getElementById("experience-id"),
+      imageKey: document.getElementById("experience-image-key"),
       title: document.getElementById("experience-title"),
       status: document.getElementById("experience-status"),
       sortOrder: document.getElementById("experience-order"),
