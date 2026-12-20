@@ -75,3 +75,13 @@ The settings table is created automatically by the API. The matching table defin
 - Connected the dashboard's editable hero introduction to its own text element while preserving the bold portfolio name.
 - Updated the default hero introduction and added a narrowly scoped data migration that only replaces the original untouched seed sentence. Any customized introduction is preserved.
 - Confirmed the shared Ado theme already includes keyboard focus styling and reduced-motion support; those existing accessibility protections are retained.
+
+
+## Phase 5 — Project case studies
+
+- Each Current/Past Work entry can now include an optional project overview, personal responsibilities, and outcomes or lessons learned.
+- Visitors see an expandable “Explore case study” section only when at least one of those fields has content.
+- Case study text is rendered as plain text (not HTML) and is limited to 2,000 characters per field.
+- Existing entries and image paths are preserved; the new fields default to blank. No project achievements, metrics, or results are invented.
+- The database API applies additive, idempotent column migrations automatically. The matching migration is included in `schema.sql`.
+- Do not publish private, confidential, or client-restricted project information.
