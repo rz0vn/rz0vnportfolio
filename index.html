@@ -50,6 +50,7 @@
         <a href="#vouches">Vouches</a>
         <a href="#approach">Approach</a>
         <a class="nav-cta" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+        <a class="nav-admin" id="admin-system-link" href="/admin" hidden><span aria-hidden="true">◈</span> Admin System</a>
       </nav>
     </div>
   </header>
@@ -279,6 +280,17 @@
   <script>
     const menuButton = document.querySelector('.menu-toggle');
     const navigation = document.querySelector('.nav-links');
+    const adminSystemLink = document.getElementById('admin-system-link');
+
+    // Show the shortcut only when the server confirms this session belongs to the owner.
+    fetch("/api/auth/me", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Session unavailable")))
+      .then(data => {
+        if (adminSystemLink) adminSystemLink.hidden = data.isOwner !== true;
+      })
+      .catch(() => {
+        if (adminSystemLink) adminSystemLink.hidden = true;
+      });
 
     function setNavigationOpen(isOpen) {
       navigation.classList.toggle('open', isOpen);

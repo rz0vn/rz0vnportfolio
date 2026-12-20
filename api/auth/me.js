@@ -5,5 +5,8 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return sendJson(res, 405, { error: "Method not allowed." });
   }
-  return sendJson(res, 200, { user: readSession(req) });
+  const user = readSession(req);
+  const ownerId = process.env.OWNER_DISCORD_ID;
+  const isOwner = Boolean(user && ownerId && String(user.id) === String(ownerId));
+  return sendJson(res, 200, { user, isOwner });
 }
