@@ -37,7 +37,7 @@ export default async function handler(req, res) {
       ON CONFLICT (event_date, event_name, section_name)
       DO UPDATE SET event_count = portfolio_analytics_daily.event_count + 1
     `;
-    return sendJson(res, 204, {});
+    return sendJson(res, 200, { ok: true });
   } catch (error) {
     console.error("Analytics event error:", error.message);
     return sendJson(res, 503, { error: "Analytics are temporarily unavailable." });
