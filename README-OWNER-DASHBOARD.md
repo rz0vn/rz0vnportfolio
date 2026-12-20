@@ -131,3 +131,48 @@ The settings table is created automatically by the API. The matching table defin
 - Same-origin checks, Discord OAuth, owner-ID checks, and the database's unique Discord ID constraint provide application-level safeguards; they are not a substitute for platform-level abuse protection or professional security testing.
 - Analytics counts are aggregate and approximate. A same-origin request can still be automated; do not treat these counts as verified unique visitors.
 - The deployment preview should be tested with Preview-only OAuth settings and a separate Neon database before merging.
+
+
+## Phase 9 — Pre-launch verification and release gate
+
+### Automated checks
+
+Run the repository's built-in security-helper tests with:
+
+```bash
+npm test
+```
+
+The tests cover signed session creation and validation, tampered and oversized session tokens, constant-time comparison behavior, and strict same-origin checks. They do not replace end-to-end tests against Discord and Neon.
+
+### Preview environment must be isolated before live testing
+
+The Vercel environment inventory currently shows the `DATABASE_URL` variable assigned to both Preview and Production. Do **not** test any database-writing endpoint on a Preview deployment until Preview has its own Neon database/branch and a Preview-only `DATABASE_URL` override. This prevents test data or schema changes from touching production.
+
+For the `feature/owner-dashboard` Preview deployment, configure branch-scoped Preview variables in Vercel:
+
+- `APP_ORIGIN`: `https://rz0vnportfolio-git-feature-owner-dashboard-rz0vn-portfolio.vercel.app`
+- `DISCORD_REDIRECT_URI`: `https://rz0vnportfolio-git-feature-owner-dashboard-rz0vn-portfolio.vercel.app/api/auth/discord/callback`
+- `DATABASE_URL`: connection string for a separate Neon Preview branch/database only
+- `SESSION_SECRET`: a Preview-only random secret (at least 32 characters)
+- `OWNER_DISCORD_ID`: the owner's Discord user ID
+
+Add the exact Preview callback URL to the Discord application's OAuth2 Redirects list. Keep the existing Production `APP_ORIGIN`, `DISCORD_REDIRECT_URI`, `DATABASE_URL`, and `SESSION_SECRET` values unchanged. Do not copy production database credentials into Preview.
+
+### Manual smoke-test checklist after Preview isolation
+
+1. Open the Preview homepage and confirm the Ado-inspired design, profile artwork, all seven existing work entries/images, and music player render.
+2. Open each legal route: `/terms-of-service`, `/privacy-policy`, and `/disclaimer`.
+3. Confirm the public vouch feed shows only username, avatar, vouch text, and date.
+4. Sign in with Discord on the Preview domain; confirm the vouch form is editable and the consent checkbox is required.
+5. Confirm a non-owner Discord account is denied access to `/admin` and owner APIs.
+6. As the owner, test hiding/restoring a vouch and permanently deleting only a disposable Preview test vouch.
+7. Add, edit, reorder, and delete a disposable Preview experience entry; verify image paths and case-study text render safely.
+8. Change Preview profile text, availability, and announcement; verify the public Preview reflects those settings.
+9. Confirm analytics aggregate page/section counts update and no visitor-level identifiers are displayed.
+10. Test the mobile navigation, keyboard Escape behavior, keyboard focus, and reduced-motion preferences.
+11. Review Vercel function logs for errors, then repeat critical checks after any fixes.
+
+### Release decision
+
+A Vercel `READY` build confirms deployment/build completion only. It does not prove Discord OAuth, Neon connectivity, owner authorization, migrations, or database-backed dashboard features work at runtime. Keep this PR in draft until the isolated Preview smoke tests pass. Merge to `main` and production release remain owner-approved steps.
