@@ -138,8 +138,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
   .vouch-compose-v3,.vouch-feed-v3{width:100%;overflow:hidden}
   .vouch-form{width:100%}
   .vouch-form textarea,
-  .vouch-form input,
+  .vouch-form input:not([type="checkbox"]),
   .vouch-form select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
-  .vouch-consent{width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
-  .vouch-consent label,.vouch-consent span{min-width:0;overflow-wrap:anywhere}
+  .vouch-consent{display:flex;width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+  .vouch-consent input[type="checkbox"]{display:block;flex:0 0 17px;width:17px;min-width:17px;height:17px}
+  .vouch-consent label,.vouch-consent span{flex:1;min-width:0;overflow-wrap:anywhere}
 }
