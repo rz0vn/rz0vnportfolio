@@ -44,3 +44,15 @@ CREATE TABLE IF NOT EXISTS portfolio_experience_meta (
   key TEXT PRIMARY KEY,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Editable public profile, availability, and announcement settings.
+CREATE TABLE IF NOT EXISTS portfolio_site_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  availability TEXT NOT NULL DEFAULT 'available' CHECK (availability IN ('available', 'limited', 'unavailable')),
+  availability_label VARCHAR(120) NOT NULL DEFAULT 'Currently available for opportunities',
+  hero_description VARCHAR(500) NOT NULL,
+  about_lead VARCHAR(300) NOT NULL,
+  announcement_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  announcement VARCHAR(500) NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
