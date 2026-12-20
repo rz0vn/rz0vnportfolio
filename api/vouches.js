@@ -10,6 +10,7 @@ export default async function handler(req, res) {
         SELECT username, avatar_url AS "avatarUrl", message,
                created_at AS "createdAt"
         FROM portfolio_vouches
+        WHERE is_visible = TRUE
         ORDER BY created_at DESC
         LIMIT 50
       `;
@@ -41,7 +42,8 @@ export default async function handler(req, res) {
         ALTER TABLE portfolio_vouches
           ADD COLUMN IF NOT EXISTS terms_version TEXT,
           ADD COLUMN IF NOT EXISTS privacy_version TEXT,
-          ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ
+          ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT TRUE
       `;
 
       const inserted = await sql`
