@@ -96,3 +96,13 @@ The settings table is created automatically by the API. The matching table defin
 - Counts are approximate: automated traffic and repeated visits may increase totals. This is not a unique-visitor or conversion analytics product.
 - The public event endpoint accepts only a small allowlist of event and section names and requires a same-origin request. It should not be treated as abuse-proof or as a source of audited traffic metrics.
 - Analytics failures do not interrupt the portfolio. The aggregate table is created automatically and is also documented in `schema.sql`.
+
+
+## Phase 7 — Mobile experience and performance polish
+
+- Added a preload hint for the existing hero artwork and asynchronous decoding for non-hero images.
+- Improved the mobile menu with Escape-to-close, outside-click dismissal, focus return, and consistent expanded-state updates.
+- Increased mobile navigation and control tap targets and added additional layout safeguards for very narrow screens.
+- Reduced hover-only transforms on touch devices to avoid awkward touch interactions.
+- Preserved the existing Ado-inspired visual theme, work images, and portfolio content.
+- This phase does not introduce new analytics, cookies, visitor identifiers, or external tracking.
