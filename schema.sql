@@ -64,3 +64,13 @@ CREATE TABLE IF NOT EXISTS portfolio_site_settings (
   announcement VARCHAR(500) NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+-- Privacy-conscious aggregate analytics: daily counts only, no visitor identifiers.
+CREATE TABLE IF NOT EXISTS portfolio_analytics_daily (
+  event_date DATE NOT NULL,
+  event_name TEXT NOT NULL,
+  section_name TEXT NOT NULL DEFAULT '',
+  event_count BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (event_date, event_name, section_name)
+);
