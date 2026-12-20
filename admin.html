@@ -60,6 +60,7 @@
       <button class="side-link" data-view="vouches"><span class="side-icon">✳</span> Vouch moderation</button>
       <button class="side-link" data-view="experience"><span class="side-icon">▤</span> Experience</button>
       <button class="side-link" data-view="profile"><span class="side-icon">◉</span> Profile & announcements</button>
+      <button class="side-link" data-view="analytics"><span class="side-icon">▥</span> Visitor insights</button>
       <p class="sidebar-label" style="margin-top:20px">QUICK LINKS</p>
       <a class="side-link" href="/" target="_blank" rel="noopener noreferrer"><span class="side-icon">↗</span> View portfolio</a>
     </aside>
@@ -72,8 +73,9 @@
           <article class="stat-card"><span>TOTAL VOUCHES</span><strong id="stat-total">—</strong></article>
           <article class="stat-card"><span>PUBLICLY VISIBLE</span><strong id="stat-visible">—</strong></article>
           <article class="stat-card"><span>HIDDEN</span><strong id="stat-hidden">—</strong></article>
+          <article class="stat-card"><span>PAGE VIEWS · 7 DAYS</span><strong id="stat-pageviews">—</strong></article>
         </div>
-        <section class="admin-panel"><div class="panel-heading"><div><h2>Dashboard roadmap</h2><p>Features will be added in safe, testable stages.</p></div><span class="status-tag">PHASE 05</span></div>
+        <section class="admin-panel"><div class="panel-heading"><div><h2>Dashboard roadmap</h2><p>Features will be added in safe, testable stages.</p></div><span class="status-tag">PHASE 06</span></div>
           <div class="vouch-admin-list">
             <div class="vouch-admin-item"><span class="side-icon">✓</span><div><strong>Secure owner access</strong><p class="vouch-admin-message">Discord sign-in with a server-side owner ID check.</p></div></div>
             <div class="vouch-admin-item"><span class="side-icon">✓</span><div><strong>Vouch moderation</strong><p class="vouch-admin-message">Hide, restore, or permanently delete public vouches.</p></div></div>
@@ -124,6 +126,23 @@
             </form>
           </section>
         </div>
+      </section>
+
+      <section id="analytics-view" class="hidden-view">
+        <div class="admin-heading"><div><p class="eyebrow-v3">INSIGHTS / PRIVACY-FIRST</p><h1>Visitor insights.</h1><p>See aggregate page and section views without tracking individual visitors.</p></div><button class="button button-outline" id="refresh-analytics" type="button">Refresh ↻</button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span>PAGE VIEWS · LAST 7 DAYS</span><strong id="analytics-seven-days">—</strong></article>
+          <article class="stat-card"><span>PAGE VIEWS · TODAY</span><strong id="analytics-today">—</strong></article>
+        </div>
+        <section class="admin-panel">
+          <div class="panel-heading"><div><h2>Most viewed sections</h2><p>Counts how often a section entered the visitor's screen during a page visit.</p></div><span class="status-tag">LAST 7 DAYS</span></div>
+          <div id="analytics-sections" class="vouch-admin-list"><p class="empty-state">Loading section insights…</p></div>
+        </section>
+        <section class="admin-panel">
+          <div class="panel-heading"><div><h2>Daily page views</h2><p>Daily totals for the current seven-day window.</p></div></div>
+          <div id="analytics-daily" class="vouch-admin-list"><p class="empty-state">Loading daily totals…</p></div>
+        </section>
+        <p class="form-hint">Privacy note: this feature stores daily aggregate counts only. It does not create visitor profiles, use analytics cookies, record IP addresses, or identify unique visitors. Counts may be affected by bots or automated requests and should be treated as approximate.</p>
       </section>
 
       <section id="profile-view" class="hidden-view">
@@ -183,8 +202,10 @@
       document.getElementById("vouches-view").classList.toggle("hidden-view", name !== "vouches");
       document.getElementById("experience-view").classList.toggle("hidden-view", name !== "experience");
       document.getElementById("profile-view").classList.toggle("hidden-view", name !== "profile");
+      document.getElementById("analytics-view").classList.toggle("hidden-view", name !== "analytics");
       if (name === "experience") loadExperience().catch(error => setNotice(error.message, true));
       if (name === "profile") loadProfile().catch(error => setNotice(error.message, true));
+      if (name === "analytics") loadAnalytics().catch(error => setNotice(error.message, true));
     }
     document.querySelectorAll(".side-link[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
     document.querySelectorAll(".filter-button").forEach(button => button.addEventListener("click", () => {
@@ -244,6 +265,7 @@
       document.getElementById("stat-total").textContent = data.stats.totalVouches;
       document.getElementById("stat-visible").textContent = data.stats.visibleVouches;
       document.getElementById("stat-hidden").textContent = data.stats.hiddenVouches;
+      document.getElementById("stat-pageviews").textContent = Number(data.stats.pageViews7d || 0).toLocaleString();
     }
     async function loadVouches() {
       const response = await fetch("/api/admin/vouches", { headers:{ Accept:"application/json" }, cache:"no-store" });
@@ -252,6 +274,40 @@
       allVouches = Array.isArray(data.vouches) ? data.vouches : [];
       renderAdminVouches();
     }
+
+    const analyticsLabels = {
+      about: "About", expertise: "Expertise", work: "Current & Past Work",
+      music: "Music player", vouches: "Vouches", contact: "Contact"
+    };
+    function renderAnalyticsList(target, rows, emptyMessage, formatter) {
+      target.replaceChildren();
+      if (!rows.length) {
+        const empty = document.createElement("p"); empty.className = "empty-state"; empty.textContent = emptyMessage; target.append(empty); return;
+      }
+      for (const row of rows) {
+        const item = document.createElement("div"); item.className = "vouch-admin-item";
+        const details = document.createElement("div");
+        const title = document.createElement("strong"); title.textContent = formatter(row);
+        details.append(title); item.append(details); target.append(item);
+      }
+    }
+    async function loadAnalytics() {
+      const response = await fetch("/api/admin/analytics", { headers:{ Accept:"application/json" }, cache:"no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load visitor insights.");
+      document.getElementById("analytics-seven-days").textContent = Number(data.pageViews7d || 0).toLocaleString();
+      document.getElementById("analytics-today").textContent = Number(data.pageViewsToday || 0).toLocaleString();
+      renderAnalyticsList(document.getElementById("analytics-sections"), data.sections || [], "No section views recorded yet.", row => (analyticsLabels[row.section] || row.section) + " · " + Number(row.views).toLocaleString() + " views");
+      renderAnalyticsList(document.getElementById("analytics-daily"), data.daily || [], "No page views recorded yet.", row => {
+        const date = new Date(row.date + "T00:00:00Z");
+        const label = Number.isNaN(date.getTime()) ? row.date : date.toLocaleDateString();
+        return label + " · " + Number(row.views).toLocaleString() + " page views";
+      });
+    }
+    document.getElementById("refresh-analytics").addEventListener("click", async () => {
+      try { await loadAnalytics(); setNotice("Visitor insights refreshed."); }
+      catch (error) { setNotice(error.message, true); }
+    });
 
     const profileFields = {
       availability: document.getElementById("profile-availability"),
