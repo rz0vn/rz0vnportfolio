@@ -25,12 +25,30 @@ export default async function handler(req, res) {
       FROM portfolio_vouches
     `;
 
+    await sql`
+      CREATE TABLE IF NOT EXISTS portfolio_analytics_daily (
+        event_date DATE NOT NULL,
+        event_name TEXT NOT NULL,
+        section_name TEXT NOT NULL DEFAULT '',
+        event_count BIGINT NOT NULL DEFAULT 0,
+        PRIMARY KEY (event_date, event_name, section_name)
+      )
+    `;
+    const [analytics] = await sql`
+      SELECT COALESCE(SUM(event_count), 0)::bigint AS page_views_7d,
+             COALESCE(SUM(event_count) FILTER (WHERE event_date = CURRENT_DATE), 0)::bigint AS page_views_today
+      FROM portfolio_analytics_daily
+      WHERE event_name = 'page_view' AND event_date >= CURRENT_DATE - INTERVAL '6 days'
+    `;
+
     return sendJson(res, 200, {
       admin: { username: admin.globalName || admin.username, avatarUrl: admin.avatarUrl },
       stats: {
         totalVouches: counts?.total ?? 0,
         visibleVouches: counts?.visible ?? 0,
-        hiddenVouches: counts?.hidden ?? 0
+        hiddenVouches: counts?.hidden ?? 0,
+        pageViews7d: Number(analytics?.page_views_7d || 0),
+        pageViewsToday: Number(analytics?.page_views_today || 0)
       }
     });
   } catch (error) {
