@@ -16,3 +16,9 @@ ALTER TABLE portfolio_vouches
   ADD COLUMN IF NOT EXISTS terms_version TEXT,
   ADD COLUMN IF NOT EXISTS privacy_version TEXT,
   ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ;
+
+
+-- Private moderation state. Hidden vouches remain stored for owner review but
+-- are excluded from the public portfolio feed.
+ALTER TABLE portfolio_vouches
+  ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT TRUE;
