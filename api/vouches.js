@@ -35,9 +35,21 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: "Your vouch must be between 5 and 500 characters." });
       }
 
+      // Idempotent upgrade for existing databases. Consent evidence stays private
+      // on the vouch row and is never selected by the public GET endpoint.
+      await sql`
+        ALTER TABLE portfolio_vouches
+          ADD COLUMN IF NOT EXISTS terms_version TEXT,
+          ADD COLUMN IF NOT EXISTS privacy_version TEXT,
+          ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ
+      `;
+
       const inserted = await sql`
-        INSERT INTO portfolio_vouches (discord_id, username, avatar_url, message)
-        VALUES (${user.id}, ${user.username}, ${user.avatarUrl}, ${message})
+        INSERT INTO portfolio_vouches
+          (discord_id, username, avatar_url, message, terms_version, privacy_version, accepted_at)
+        VALUES
+          (${user.id}, ${user.username}, ${user.avatarUrl}, ${message},
+           ${"2026-12-19-v1"}, ${"2026-12-19-v1"}, NOW())
         ON CONFLICT (discord_id) DO NOTHING
         RETURNING username, avatar_url AS "avatarUrl", message,
                   created_at AS "createdAt"
