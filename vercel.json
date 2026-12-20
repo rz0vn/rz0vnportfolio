@@ -7,6 +7,10 @@
     {
       "source": "/terms-of-service",
       "destination": "/terms.html"
+    },
+    {
+      "source": "/disclaimer",
+      "destination": "/disclaimer.html"
     }
   ]
 }
