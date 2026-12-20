@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { setCookie } from "../../../lib/http.js";
+import { clearCookie, getRequestUrl, setCookie } from "../../../lib/http.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -11,6 +11,10 @@ export default async function handler(req, res) {
   if (!DISCORD_CLIENT_ID || !DISCORD_REDIRECT_URI) {
     return res.status(500).send("Discord OAuth is not configured. Check the Vercel environment variables.");
   }
+
+  const nextPath = getRequestUrl(req).searchParams.get("next");
+  if (nextPath === "/admin") setCookie(res, "rz0vn_oauth_next", "/admin", 600);
+  else clearCookie(res, "rz0vn_oauth_next");
 
   const state = crypto.randomBytes(32).toString("hex");
   setCookie(res, "rz0vn_oauth_state", state, 600);
