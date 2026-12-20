@@ -41,6 +41,23 @@ export default async function handler(req, res) {
       WHERE event_name = 'page_view' AND event_date >= CURRENT_DATE - INTERVAL '6 days'
     `;
 
+    const sections = await sql`
+      SELECT section_name AS section, SUM(event_count)::bigint AS views
+      FROM portfolio_analytics_daily
+      WHERE event_name = 'section_view'
+        AND event_date >= CURRENT_DATE - INTERVAL '6 days'
+      GROUP BY section_name
+      ORDER BY SUM(event_count) DESC, section_name ASC
+    `;
+    const daily = await sql`
+      SELECT event_date::text AS date,
+             COALESCE(SUM(event_count) FILTER (WHERE event_name = 'page_view'), 0)::bigint AS views
+      FROM portfolio_analytics_daily
+      WHERE event_date >= CURRENT_DATE - INTERVAL '6 days'
+      GROUP BY event_date
+      ORDER BY event_date ASC
+    `;
+
     return sendJson(res, 200, {
       admin: { username: admin.globalName || admin.username, avatarUrl: admin.avatarUrl },
       stats: {
@@ -49,6 +66,10 @@ export default async function handler(req, res) {
         hiddenVouches: counts?.hidden ?? 0,
         pageViews7d: Number(analytics?.page_views_7d || 0),
         pageViewsToday: Number(analytics?.page_views_today || 0)
+      },
+      analytics: {
+        sections: sections.map(row => ({ section: row.section, views: Number(row.views) })),
+        daily: daily.map(row => ({ date: row.date, views: Number(row.views) }))
       }
     });
   } catch (error) {
