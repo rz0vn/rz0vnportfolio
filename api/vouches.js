@@ -4,6 +4,13 @@ import { readSession, requireSameOrigin, sendJson } from "../lib/http.js";
 export default async function handler(req, res) {
   try {
     const sql = getSql();
+    await sql`
+      ALTER TABLE portfolio_vouches
+        ADD COLUMN IF NOT EXISTS terms_version TEXT,
+        ADD COLUMN IF NOT EXISTS privacy_version TEXT,
+        ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT TRUE
+    `;
 
     if (req.method === "GET") {
       const vouches = await sql`
