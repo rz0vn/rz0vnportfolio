@@ -85,3 +85,14 @@ The settings table is created automatically by the API. The matching table defin
 - Existing entries and image paths are preserved; the new fields default to blank. No project achievements, metrics, or results are invented.
 - The database API applies additive, idempotent column migrations automatically. The matching migration is included in `schema.sql`.
 - Do not publish private, confidential, or client-restricted project information.
+
+
+## Phase 6 — Privacy-conscious visitor insights
+
+- The public homepage sends aggregate page-view events and one section-view event per tracked section per page load.
+- Tracked sections: About, Expertise, Current/Past Work, Music, Vouches, and Contact.
+- The database stores only daily totals by event and section. It does not store IP addresses, user agents, cookies, visitor IDs, or unique-visitor profiles.
+- The private dashboard shows today's page views, the rolling seven-day total, section totals, and daily totals.
+- Counts are approximate: automated traffic and repeated visits may increase totals. This is not a unique-visitor or conversion analytics product.
+- The public event endpoint accepts only a small allowlist of event and section names and requires a same-origin request. It should not be treated as abuse-proof or as a source of audited traffic metrics.
+- Analytics failures do not interrupt the portfolio. The aggregate table is created automatically and is also documented in `schema.sql`.
