@@ -39,7 +39,7 @@ export default async function handler(req, res) {
       }
 
       const message = typeof req.body?.message === "string" ? req.body.message.normalize("NFC").trim() : "";
-      if (message.length < 5 || message.length > 500 || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/.test(message)) {
+      if (message.length < 5 || message.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(message)) {
         return sendJson(res, 400, { error: "Your vouch must be between 5 and 500 characters." });
       }
 
