@@ -68,3 +68,10 @@ The dashboard now includes a Profile & announcements section.
 - The existing profile image, Ado-inspired artwork, music player, experience entries, and project images are not changed by these controls.
 
 The settings table is created automatically by the API. The matching table definition is also included in `schema.sql`.
+
+## Phase 4 — Preview reliability fixes
+
+- Corrected the public homepage markup for the announcement banner so it is normal HTML rather than escaped newline characters.
+- Connected the dashboard's editable hero introduction to its own text element while preserving the bold portfolio name.
+- Updated the default hero introduction and added a narrowly scoped data migration that only replaces the original untouched seed sentence. Any customized introduction is preserved.
+- Confirmed the shared Ado theme already includes keyboard focus styling and reduced-motion support; those existing accessibility protections are retained.
