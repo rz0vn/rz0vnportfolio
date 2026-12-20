@@ -1,0 +1,45 @@
+# Owner Dashboard Setup
+
+The private owner dashboard is available at:
+
+`https://rz0vnportfolio.vercel.app/admin`
+
+## 1. Add the owner Discord ID in Vercel
+
+The dashboard reuses the existing Discord sign-in, but only the Discord account whose ID matches `OWNER_DISCORD_ID` can manage the portfolio.
+
+1. Open Discord and enable Developer Mode in **User Settings → Advanced**.
+2. Open your own Discord profile, right-click your profile/name, and choose **Copy User ID**.
+3. Open your Vercel project → **Settings → Environment Variables**.
+4. Add:
+   - Name: `OWNER_DISCORD_ID`
+   - Value: your copied Discord user ID
+   - Environment: **Production** (and Preview if you want to test dashboard previews)
+5. Save the variable and redeploy the project.
+
+Do not share your Discord ID publicly if you prefer to keep it private. Never share `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, or `DATABASE_URL`.
+
+## 2. Sign in
+
+1. Visit `/admin` on your portfolio.
+2. Select **Sign in with Discord**.
+3. Authorize the same Discord account whose ID you added as `OWNER_DISCORD_ID`.
+4. The OAuth callback returns you to the dashboard.
+
+If you sign in with a different Discord account, access is denied. The public vouch sign-in continues to work independently.
+
+## 3. Vouch moderation
+
+- **Hide vouch** removes it from the public vouch feed but keeps it in the database for owner review.
+- **Restore vouch** makes a hidden vouch public again.
+- **Delete permanently** removes the vouch row and cannot be undone.
+
+The public API continues to return only username, avatar URL, message, and date. Private Discord IDs and moderation state are only returned by the owner-protected API.
+
+## 4. Database migration
+
+The API applies the `is_visible` column migration automatically and idempotently. The matching SQL migration is also included in `schema.sql` for reference.
+
+## Current dashboard scope
+
+The first dashboard stage includes owner-only authentication, overview counts, and vouch moderation. Experience editing and profile/availability controls are planned for subsequent roadmap stages. Existing public portfolio work entries and image paths are not changed by this stage.
