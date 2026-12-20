@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#030817" />
   <meta name="description" content="rz0vn — Management, moderation, and QA testing. An independent portfolio with an Ado-inspired visual theme." />
   <link rel="icon" href="/images/adoicon2.png" />
+  <link rel="preload" as="image" href="/images/adoicon2.png" fetchpriority="high" />
   <link rel="apple-touch-icon" href="/images/adoicon2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -275,18 +276,31 @@
     const menuButton = document.querySelector('.menu-toggle');
     const navigation = document.querySelector('.nav-links');
 
-    menuButton.addEventListener('click', () => {
-      const isOpen = navigation.classList.toggle('open');
+    function setNavigationOpen(isOpen) {
+      navigation.classList.toggle('open', isOpen);
       menuButton.setAttribute('aria-expanded', String(isOpen));
       menuButton.textContent = isOpen ? 'Close' : 'Menu';
+    }
+    menuButton.addEventListener('click', () => {
+      setNavigationOpen(menuButton.getAttribute('aria-expanded') !== 'true');
     });
-
     navigation.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navigation.classList.remove('open');
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.textContent = 'Menu';
-      });
+      link.addEventListener('click', () => setNavigationOpen(false));
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navigation.classList.contains('open')) {
+        setNavigationOpen(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!navigation.contains(event.target) && !menuButton.contains(event.target) && navigation.classList.contains('open')) {
+        setNavigationOpen(false);
+      }
+    });
+    // Decode non-critical images asynchronously so they do not delay text and controls.
+    document.querySelectorAll('img:not(.hero-art)').forEach(image => {
+      if (!image.hasAttribute('decoding')) image.decoding = 'async';
     });
 
 
