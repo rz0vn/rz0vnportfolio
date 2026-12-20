@@ -145,11 +145,15 @@ npm test
 
 The tests cover signed session creation and validation, tampered and oversized session tokens, constant-time comparison behavior, and strict same-origin checks. They do not replace end-to-end tests against Discord and Neon.
 
-### Preview environment must be isolated before live testing
+### Preview environment isolation — configured and tested
 
-The Vercel environment inventory currently shows the `DATABASE_URL` variable assigned to both Preview and Production. Do **not** test any database-writing endpoint on a Preview deployment until Preview has its own Neon database/branch and a Preview-only `DATABASE_URL` override. This prevents test data or schema changes from touching production.
+The `feature/owner-dashboard` Preview deployment has a branch-scoped `DATABASE_URL` override pointing to the separate Neon `rz0vn-preview` branch. That Neon branch was created as **Schema only**, not from Production's current data. Preview database writes and smoke tests therefore use the isolated Preview database, not the Production database.
 
-For the `feature/owner-dashboard` Preview deployment, configure branch-scoped Preview variables in Vercel:
+Do not remove or replace this branch-scoped override. Keep the Production `DATABASE_URL` unchanged. Before merging, independently verify in Vercel that the Production `DATABASE_URL` still points to the intended Production Neon database; never paste or expose the connection string in tickets, chat, or screenshots.
+
+The Preview branch also has branch-scoped `APP_ORIGIN`, `DISCORD_REDIRECT_URI`, and `SESSION_SECRET` values. The obsolete Preview-only `DISCORD_REDIRECT_URL` variable was removed; use only the correctly spelled `DISCORD_REDIRECT_URI`.
+
+For reference, the `feature/owner-dashboard` Preview configuration is:
 
 - `APP_ORIGIN`: `https://rz0vnportfolio-git-feature-owner-dashboard-rz0vn-portfolio.vercel.app`
 - `DISCORD_REDIRECT_URI`: `https://rz0vnportfolio-git-feature-owner-dashboard-rz0vn-portfolio.vercel.app/api/auth/discord/callback`
@@ -159,20 +163,24 @@ For the `feature/owner-dashboard` Preview deployment, configure branch-scoped Pr
 
 Add the exact Preview callback URL to the Discord application's OAuth2 Redirects list. Keep the existing Production `APP_ORIGIN`, `DISCORD_REDIRECT_URI`, `DATABASE_URL`, and `SESSION_SECRET` values unchanged. Do not copy production database credentials into Preview.
 
-### Manual smoke-test checklist after Preview isolation
+### Manual Preview smoke-test checklist and results
 
-1. Open the Preview homepage and confirm the Ado-inspired design, profile artwork, all seven existing work entries/images, and music player render.
-2. Open each legal route: `/terms-of-service`, `/privacy-policy`, and `/disclaimer`.
-3. Confirm the public vouch feed shows only username, avatar, vouch text, and date.
-4. Sign in with Discord on the Preview domain; confirm the vouch form is editable and the consent checkbox is required.
-5. Confirm a non-owner Discord account is denied access to `/admin` and owner APIs.
-6. As the owner, test hiding/restoring a vouch and permanently deleting only a disposable Preview test vouch.
-7. Add, edit, reorder, and delete a disposable Preview experience entry; verify image paths and case-study text render safely.
-8. Change Preview profile text, availability, and announcement; verify the public Preview reflects those settings.
-9. Confirm analytics aggregate page/section counts update and no visitor-level identifiers are displayed.
-10. Test the mobile navigation, keyboard Escape behavior, keyboard focus, and reduced-motion preferences.
-11. Review Vercel function logs for errors, then repeat critical checks after any fixes.
+The following runtime checks were completed by the site owner on the isolated Preview deployment:
+
+- [x] Preview homepage and Ado-inspired design load; existing work entries/images and music player render.
+- [x] Terms of Service, Privacy Policy, and Disclaimer routes load.
+- [x] Public vouch display contains only username, avatar, vouch text, and date.
+- [x] Discord sign-in works; the vouch form is editable and requires consent.
+- [x] A non-owner Discord account is denied access to `/admin`.
+- [x] Owner can create a disposable Preview vouch, hide it, restore it, and permanently delete it.
+- [x] Owner can edit an experience entry, create a disposable entry, and delete it; public changes were verified.
+- [x] Profile/availability settings and announcement publish/disable actions work and update the public Preview.
+- [x] Aggregate analytics loads and records activity.
+- [x] Mobile navigation, work/vouch sections, footer/legal links, music player, and mobile vouch-form containment were tested.
+- [x] Legal contact links display correctly.
+
+Additional checks not explicitly confirmed in the recorded smoke test should still be performed if relevant before release, including experience reordering, keyboard Escape/focus behavior, reduced-motion preferences, and a final Vercel function-log review.
 
 ### Release decision
 
-A Vercel `READY` build confirms deployment/build completion only. It does not prove Discord OAuth, Neon connectivity, owner authorization, migrations, or database-backed dashboard features work at runtime. Keep this PR in draft until the isolated Preview smoke tests pass. Merge to `main` and production release remain owner-approved steps.
+A Vercel `READY` build confirms deployment/build completion only. It does not prove Discord OAuth, Neon connectivity, owner authorization, migrations, or database-backed dashboard features work at runtime. The isolated Preview smoke tests listed above have passed. Keep this PR in draft until the owner completes the final Production database configuration check and any remaining review items. Merge to `main` and production release remain owner-approved steps.
