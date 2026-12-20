@@ -13,6 +13,14 @@
   <link rel="stylesheet" href="/ado-theme.css?v=1" />
   <title>rz0vn — Personal Portfolio</title>
   <style>
+    .work-case-study{margin-top:14px;border-top:1px solid rgba(101,230,255,.16);padding-top:11px}
+    .work-case-study summary{color:#83eaff;font-size:.76rem;font-weight:700;cursor:pointer;list-style:none}
+    .work-case-study summary::-webkit-details-marker{display:none}
+    .work-case-study summary::after{content:"＋";float:right;color:#f13c59}
+    .work-case-study[open] summary::after{content:"−"}
+    .work-case-study-content{padding:10px 0 2px}
+    .work-case-study-content h5{margin:10px 0 4px;color:#dff8ff;font:600 .78rem var(--display)}
+    .work-case-study-content p{margin:0;color:#9eb3cf;font-size:.76rem;line-height:1.65;white-space:pre-wrap}
     .site-announcement{padding:12px 22px;text-align:center;background:linear-gradient(90deg,rgba(21,94,239,.22),rgba(241,60,89,.16));border-bottom:1px solid rgba(101,230,255,.2);color:#eaf5ff;font-size:.82rem;line-height:1.5}
     .site-announcement[hidden]{display:none}
     .live-label[data-availability="limited"] .live-dot{background:#f3c969}
@@ -378,6 +386,22 @@
         }
 
         body.append(makeElement("p", "", item.description || ""));
+        const caseFields = [
+          ["Project overview", item.caseStudyOverview],
+          ["Responsibilities", item.caseStudyResponsibilities],
+          ["Outcomes & lessons", item.caseStudyOutcomes]
+        ].filter(([, value]) => typeof value === "string" && value.trim());
+        if (caseFields.length) {
+          const caseStudy = makeElement("details", "work-case-study");
+          const summary = makeElement("summary", "", "Explore case study");
+          const content = makeElement("div", "work-case-study-content");
+          for (const [heading, value] of caseFields) {
+            content.append(makeElement("h5", "", heading));
+            content.append(makeElement("p", "", value));
+          }
+          caseStudy.append(summary, content);
+          body.append(caseStudy);
+        }
         const details = makeElement("div", "work-details");
         details.append(makeElement("span", "", "◷ " + (item.period || "")));
         details.append(makeElement("span", "", "✳ " + (item.role || "")));
