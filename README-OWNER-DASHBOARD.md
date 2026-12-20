@@ -106,3 +106,28 @@ The settings table is created automatically by the API. The matching table defin
 - Reduced hover-only transforms on touch devices to avoid awkward touch interactions.
 - Preserved the existing Ado-inspired visual theme, work images, and portfolio content.
 - This phase does not introduce new analytics, cookies, visitor identifiers, or external tracking.
+
+## Phase 8 — Security and reliability safeguards
+
+- Added baseline response headers: MIME sniffing protection, clickjacking protection, a strict referrer policy, disabled unused camera/microphone/location permissions, and HTTPS transport security.
+- Session cookies are marked Secure in Vercel environments. Session validation rejects oversized, expired, malformed, or unexpected identity payloads.
+- Discord OAuth state comparison now uses a timing-safe comparison.
+- Vouch input is normalized and rejects control characters as well as content outside the existing 5–500 character limit. The existing one-vouch-per-Discord-account database constraint remains the duplicate-submission safeguard.
+- The analytics endpoint now returns a normal JSON success response rather than a body with HTTP 204.
+- The Privacy Policy now describes the daily aggregate page-view and section-view analytics. It clarifies that the analytics table does not store visitor IDs, analytics cookies, IP addresses, or browser fingerprints; hosting providers may still process technical logs as described.
+- These changes do not add a new serverless function.
+
+### Database backup and recovery checklist
+
+1. Keep production and Preview databases separate. Never point a Preview deployment at the production DATABASE_URL.
+2. In the Neon project dashboard, review the backup, restore-point, and retention features available on the account's current plan.
+3. Before a schema change or major release, create a database backup/export using the provider's supported method. Keep exports encrypted and outside the Git repository.
+4. Periodically test restoring a backup into a separate, non-production database. A backup is only useful if it can be restored.
+5. Do not paste database URLs, OAuth secrets, session secrets, or backup contents into chat, issues, or commits.
+6. If a credential may have been exposed, rotate it in the provider dashboard and update the matching Vercel environment variable. Rotating SESSION_SECRET invalidates existing login sessions, so visitors and the owner will need to sign in again.
+
+### Remaining operational limits
+
+- Same-origin checks, Discord OAuth, owner-ID checks, and the database's unique Discord ID constraint provide application-level safeguards; they are not a substitute for platform-level abuse protection or professional security testing.
+- Analytics counts are aggregate and approximate. A same-origin request can still be automated; do not treat these counts as verified unique visitors.
+- The deployment preview should be tested with Preview-only OAuth settings and a separate Neon database before merging.
