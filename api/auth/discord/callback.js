@@ -3,7 +3,8 @@ import {
   createSessionToken,
   getRequestUrl,
   parseCookies,
-  setCookie
+  setCookie,
+  constantTimeEqual
 } from "../../../lib/http.js";
 
 export default async function handler(req, res) {
@@ -35,7 +36,7 @@ export default async function handler(req, res) {
   clearCookie(res, "rz0vn_oauth_next");
 
   const failUrl = new URL("/?vouchAuth=failed#vouches", APP_ORIGIN).toString();
-  if (url.searchParams.get("error") || !code || !state || !savedState || state !== savedState) {
+  if (url.searchParams.get("error") || !code || !state || !savedState || !constantTimeEqual(state, savedState)) {
     return res.redirect(302, failUrl);
   }
 
