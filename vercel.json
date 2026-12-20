@@ -11,6 +11,10 @@
     {
       "source": "/disclaimer",
       "destination": "/disclaimer.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
     }
   ]
 }
