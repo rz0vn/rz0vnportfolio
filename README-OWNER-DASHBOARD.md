@@ -43,3 +43,15 @@ The API applies the `is_visible` column migration automatically and idempotently
 ## Current dashboard scope
 
 The first dashboard stage includes owner-only authentication, overview counts, and vouch moderation. Experience editing and profile/availability controls are planned for subsequent roadmap stages. Existing public portfolio work entries and image paths are not changed by this stage.
+
+
+## Phase 2 — Experience editor
+
+The owner dashboard now includes an Experience editor.
+
+- Add a new Current Work or Past Work entry.
+- Edit the title, category, organization link, description, period, role, image path, and display order.
+- Delete an entry from the public portfolio.
+- Existing work entries are copied into the database the first time the experience API is used. The one-time migration marker prevents deleted entries from being re-seeded.
+- The public portfolio loads these records dynamically. If the database feed is unavailable, the original static HTML cards remain as a fallback.
+- Existing image files and their paths are carried forward. To replace an image, upload the new file to the repository using your normal GitHub workflow, then enter its site-relative path in the dashboard (for example `/images/new-project.webp`). Direct browser file uploads are not part of this phase.
