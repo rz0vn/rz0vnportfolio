@@ -9,3 +9,10 @@ CREATE TABLE IF NOT EXISTS portfolio_vouches (
 
 CREATE INDEX IF NOT EXISTS portfolio_vouches_created_at_idx
   ON portfolio_vouches (created_at DESC);
+
+-- Private evidence that a vouch author acknowledged the applicable legal notices.
+-- Existing vouches remain valid; their consent fields are NULL until a new vouch is submitted.
+ALTER TABLE portfolio_vouches
+  ADD COLUMN IF NOT EXISTS terms_version TEXT,
+  ADD COLUMN IF NOT EXISTS privacy_version TEXT,
+  ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ;
