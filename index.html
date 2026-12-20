@@ -12,6 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/ado-theme.css?v=1" />
   <title>rz0vn — Personal Portfolio</title>
+  <style>
+    .site-announcement{padding:12px 22px;text-align:center;background:linear-gradient(90deg,rgba(21,94,239,.22),rgba(241,60,89,.16));border-bottom:1px solid rgba(101,230,255,.2);color:#eaf5ff;font-size:.82rem;line-height:1.5}
+    .site-announcement[hidden]{display:none}
+    .live-label[data-availability="limited"] .live-dot{background:#f3c969}
+    .live-label[data-availability="unavailable"] .live-dot{background:#f13c59;box-shadow:0 0 12px rgba(241,60,89,.5)}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,12 +41,12 @@
     </div>
   </header>
 
-  <main id="main">
+  <div id="site-announcement" class="site-announcement" role="status" hidden></div>\n\n  <main id="main">
     <section class="hero-v3" id="home">
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-grid-v3 page-width">
         <div class="hero-copy-v3">
-          <div class="live-label"><span class="live-dot"></span> MANAGEMENT • MODERATION • QA TESTING</div>
+          <div class="live-label" id="availability-label" data-availability="available"><span class="live-dot"></span> <span id="availability-text">MANAGEMENT • MODERATION • QA TESTING</span></div>
           <p class="hero-kicker">WELCOME TO MY PORTFOLIO</p>
           <h1>Making digital<br />spaces <span>better.</span></h1>
           <p class="hero-description">I’m <strong>rz0vn</strong> — focused on helping online communities run smoothly, supporting their members, and testing game experiences with care.</p>
@@ -86,7 +92,7 @@
           <h2>Good communities<br />don’t happen <em>by accident.</em></h2>
         </div>
         <div class="about-copy">
-          <p class="about-lead">They’re built through communication, trust, quality, and responsibility.</p>
+          <p class="about-lead" id="about-lead">They’re built through communication, trust, quality, and responsibility.</p>
           <p>I bring together a people-first approach to community care and a detail-oriented mindset for product quality.</p>
           <p>As a Manager and Moderator, I focus on encouraging constructive participation, communicating expectations clearly, and helping maintain spaces where people feel respected. As a QA Tester, I test games with curiosity and find any bugs to report or just to test games for any upcoming updates.</p>
           <p>Across all three areas, I value consistency, clear communication, responsibility, and trust.</p>
@@ -287,6 +293,29 @@
         "rise": "/images/risework1.webp",
       }
     };
+    // Public profile, availability, and announcement settings are managed by the owner.
+    fetch("/api/site-settings", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Site settings unavailable")))
+      .then(data => {
+        const settings = data.settings || {};
+        const hero = document.getElementById("hero-description");
+        const about = document.getElementById("about-lead");
+        const availability = document.getElementById("availability-label");
+        const availabilityText = document.getElementById("availability-text");
+        const announcement = document.getElementById("site-announcement");
+        if (hero && settings.heroDescription) hero.textContent = settings.heroDescription;
+        if (about && settings.aboutLead) about.textContent = settings.aboutLead;
+        if (availability && availabilityText) {
+          availability.dataset.availability = settings.availability || "available";
+          availabilityText.textContent = settings.availabilityLabel || "Currently available for opportunities";
+        }
+        if (announcement && settings.announcementEnabled && settings.announcement) {
+          announcement.textContent = settings.announcement;
+          announcement.hidden = false;
+        }
+      })
+      .catch(() => { /* Keep the original page copy if settings cannot load. */ });
+
     // Experience entries are managed in the private owner dashboard. Keep the
     // original HTML cards as a graceful fallback if the database is unavailable.
     function renderExperienceCards(items) {
