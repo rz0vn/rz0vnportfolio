@@ -16,6 +16,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .nav-links{display:flex;align-items:center;gap:clamp(12px,1.8vw,27px);color:#aabbd5;font-size:.87rem}
 .nav-links a{transition:color .2s ease,opacity .2s ease}.nav-links a:hover{color:#fff}
 .nav-links .nav-cta{padding:10px 17px;border:1px solid rgba(75,151,255,.44);border-radius:5px;color:#e8f8ff;background:linear-gradient(110deg,rgba(21,94,239,.2),rgba(225,29,72,.09));clip-path:polygon(0 0,100% 0,100% 75%,92% 100%,0 100%)}
+.nav-links .nav-admin{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(101,230,255,.38);border-radius:5px;color:#8deeff;background:linear-gradient(110deg,rgba(21,94,239,.2),rgba(101,230,255,.07));font-size:.82rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.nav-links .nav-admin:hover{border-color:rgba(241,60,89,.7);color:#fff;background:linear-gradient(110deg,rgba(21,94,239,.28),rgba(241,60,89,.16))}
+.nav-links a[hidden]{display:none!important}
 .menu-toggle{display:none;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:#09152c;color:#fff;cursor:pointer}
 .hero-v3{position:relative;isolation:isolate;min-height:780px;padding:86px 0 0;overflow:hidden;background:#030817}
 .hero-backdrop{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 72% 35%,rgba(21,94,239,.32),transparent 43%),radial-gradient(ellipse at 95% 64%,rgba(241,60,89,.22),transparent 28%),linear-gradient(120deg,#030817 0%,#06112b 58%,#090b20 100%)}
