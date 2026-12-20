@@ -59,7 +59,7 @@
       <button class="side-link active" data-view="overview"><span class="side-icon">⌂</span> Overview</button>
       <button class="side-link" data-view="vouches"><span class="side-icon">✳</span> Vouch moderation</button>
       <button class="side-link" data-view="experience"><span class="side-icon">▤</span> Experience</button>
-      <button class="side-link" data-view="profile"><span class="side-icon">◉</span> Profile & availability <span class="side-soon">NEXT</span></button>
+      <button class="side-link" data-view="profile"><span class="side-icon">◉</span> Profile & announcements</button>
       <p class="sidebar-label" style="margin-top:20px">QUICK LINKS</p>
       <a class="side-link" href="/" target="_blank" rel="noopener noreferrer"><span class="side-icon">↗</span> View portfolio</a>
     </aside>
@@ -122,9 +122,28 @@
         </div>
       </section>
 
-      <section id="coming-view" class="hidden-view">
-        <div class="admin-heading"><div><p class="eyebrow-v3">WORKSPACE / COMING NEXT</p><h1 id="coming-title">Coming next.</h1><p>This section is planned for the next dashboard stage.</p></div></div>
-        <section class="admin-panel"><p class="vouch-admin-message" id="coming-description">The next release will add these controls without changing your existing portfolio content.</p><a class="button button-outline" href="/">Return to portfolio ↗</a></section>
+      <section id="profile-view" class="hidden-view">
+        <div class="admin-heading"><div><p class="eyebrow-v3">WORKSPACE / PUBLIC PROFILE</p><h1>Manage your presence.</h1><p>Update the introduction visitors see, set your availability, and publish a short announcement.</p></div><button class="button button-outline" id="refresh-profile" type="button">Reload ↻</button></div>
+        <section class="admin-panel">
+          <div class="panel-heading"><div><h2>Profile & availability</h2><p>These settings update the public homepage. Existing work cards and images are unaffected.</p></div><span class="status-tag">PHASE 03</span></div>
+          <form id="profile-form" class="experience-form">
+            <label>Availability status
+              <select id="profile-availability" required>
+                <option value="available">Available for opportunities</option>
+                <option value="limited">Limited availability</option>
+                <option value="unavailable">Not currently available</option>
+              </select>
+            </label>
+            <label>Availability label<input id="profile-availability-label" maxlength="120" required placeholder="Currently available for opportunities" /></label>
+            <label>Hero introduction<textarea id="profile-hero" maxlength="500" required></textarea></label>
+            <label>About section introduction<textarea id="profile-about" maxlength="300" required></textarea></label>
+            <div class="panel-heading" style="margin:12px 0 0"><div><h2>Public announcement</h2><p>Optional notice displayed above the homepage content.</p></div></div>
+            <label style="display:flex;align-items:center;gap:10px"><input id="profile-announcement-enabled" type="checkbox" style="width:auto;accent-color:#65e6ff" /> Show announcement publicly</label>
+            <label>Announcement text<textarea id="profile-announcement" maxlength="500" placeholder="Share a short update with visitors…"></textarea></label>
+            <p class="form-hint">Announcements are visible to everyone while enabled. Do not include private information. Turning this off hides the message without deleting it.</p>
+            <div class="experience-form-actions"><button class="button button-glow" id="profile-save" type="submit">Save profile settings ↗</button></div>
+          </form>
+        </section>
       </section>
     </div>
   </main>
@@ -232,6 +251,61 @@
       allVouches = Array.isArray(data.vouches) ? data.vouches : [];
       renderAdminVouches();
     }
+
+    const profileFields = {
+      availability: document.getElementById("profile-availability"),
+      availabilityLabel: document.getElementById("profile-availability-label"),
+      heroDescription: document.getElementById("profile-hero"),
+      aboutLead: document.getElementById("profile-about"),
+      announcement: document.getElementById("profile-announcement")
+    };
+
+    function fillProfile(settings) {
+      profileFields.availability.value = settings.availability || "available";
+      profileFields.availabilityLabel.value = settings.availabilityLabel || "";
+      profileFields.heroDescription.value = settings.heroDescription || "";
+      profileFields.aboutLead.value = settings.aboutLead || "";
+      profileFields.announcement.value = settings.announcement || "";
+      document.getElementById("profile-announcement-enabled").checked = settings.announcementEnabled === true;
+    }
+
+    async function loadProfile() {
+      const response = await fetch("/api/admin/site-settings", { headers:{ Accept:"application/json" }, cache:"no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load profile settings.");
+      fillProfile(data.settings || {});
+    }
+
+    document.getElementById("profile-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const payload = {
+        availability: profileFields.availability.value,
+        availabilityLabel: profileFields.availabilityLabel.value.trim(),
+        heroDescription: profileFields.heroDescription.value.trim(),
+        aboutLead: profileFields.aboutLead.value.trim(),
+        announcement: profileFields.announcement.value.trim(),
+        announcementEnabled: document.getElementById("profile-announcement-enabled").checked
+      };
+      const button = document.getElementById("profile-save");
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/admin/site-settings", {
+          method:"PUT",
+          headers:{ "Content-Type":"application/json", Accept:"application/json" },
+          body:JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to save profile settings.");
+        fillProfile(data.settings || payload);
+        setNotice("Profile, availability, and announcement settings saved. Refresh your public portfolio to see the changes.");
+      } catch (error) { setNotice(error.message, true); }
+      finally { button.disabled = false; }
+    });
+
+    document.getElementById("refresh-profile").addEventListener("click", async () => {
+      try { await loadProfile(); setNotice("Profile settings reloaded."); }
+      catch (error) { setNotice(error.message, true); }
+    });
 
     const experienceFields = {
       id: document.getElementById("experience-id"),
