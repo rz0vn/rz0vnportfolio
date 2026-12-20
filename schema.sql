@@ -32,6 +32,9 @@ CREATE TABLE IF NOT EXISTS portfolio_experience (
   category VARCHAR(120) NOT NULL DEFAULT '',
   org_url TEXT NOT NULL DEFAULT '',
   description VARCHAR(2000) NOT NULL DEFAULT '',
+  case_study_overview VARCHAR(2000) NOT NULL DEFAULT '',
+  case_study_responsibilities VARCHAR(2000) NOT NULL DEFAULT '',
+  case_study_outcomes VARCHAR(2000) NOT NULL DEFAULT '',
   period VARCHAR(120) NOT NULL DEFAULT '',
   role VARCHAR(160) NOT NULL DEFAULT '',
   image_key VARCHAR(80) NOT NULL DEFAULT '',
@@ -39,6 +42,11 @@ CREATE TABLE IF NOT EXISTS portfolio_experience (
   sort_order INTEGER NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE portfolio_experience
+  ADD COLUMN IF NOT EXISTS case_study_overview VARCHAR(2000) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS case_study_responsibilities VARCHAR(2000) NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS case_study_outcomes VARCHAR(2000) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS portfolio_experience_meta (
   key TEXT PRIMARY KEY,
