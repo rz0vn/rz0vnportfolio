@@ -556,6 +556,38 @@
     });
     refreshDiscordSession(); refreshVouches();
 
+    // Anonymous aggregate analytics: count page loads and meaningful section visits.
+    // No cookies, local storage, visitor IDs, IP storage, or fingerprinting are used.
+    function recordPortfolioEvent(event, section = "") {
+      try {
+        fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ event, section }),
+          keepalive: true
+        }).catch(() => {});
+      } catch { /* Analytics must never interfere with the portfolio. */ }
+    }
+    recordPortfolioEvent("page_view");
+    const analyticsSections = ["about", "expertise", "work", "music", "vouches", "contact"];
+    if ("IntersectionObserver" in window) {
+      const seenSections = new Set();
+      const sectionObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const section = entry.target.id;
+          if (entry.isIntersecting && !seenSections.has(section)) {
+            seenSections.add(section);
+            recordPortfolioEvent("section_view", section);
+            sectionObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.25 });
+      analyticsSections.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) sectionObserver.observe(element);
+      });
+    }
+
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>
 </body>
