@@ -292,13 +292,13 @@
       }
     }
     async function loadAnalytics() {
-      const response = await fetch("/api/admin/analytics", { headers:{ Accept:"application/json" }, cache:"no-store" });
+      const response = await fetch("/api/admin/overview", { headers:{ Accept:"application/json" }, cache:"no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to load visitor insights.");
-      document.getElementById("analytics-seven-days").textContent = Number(data.pageViews7d || 0).toLocaleString();
-      document.getElementById("analytics-today").textContent = Number(data.pageViewsToday || 0).toLocaleString();
-      renderAnalyticsList(document.getElementById("analytics-sections"), data.sections || [], "No section views recorded yet.", row => (analyticsLabels[row.section] || row.section) + " · " + Number(row.views).toLocaleString() + " views");
-      renderAnalyticsList(document.getElementById("analytics-daily"), data.daily || [], "No page views recorded yet.", row => {
+      document.getElementById("analytics-seven-days").textContent = Number(data.stats?.pageViews7d || 0).toLocaleString();
+      document.getElementById("analytics-today").textContent = Number(data.stats?.pageViewsToday || 0).toLocaleString();
+      renderAnalyticsList(document.getElementById("analytics-sections"), data.analytics?.sections || [], "No section views recorded yet.", row => (analyticsLabels[row.section] || row.section) + " · " + Number(row.views).toLocaleString() + " views");
+      renderAnalyticsList(document.getElementById("analytics-daily"), data.analytics?.daily || [], "No page views recorded yet.", row => {
         const date = new Date(row.date + "T00:00:00Z");
         const label = Number.isNaN(date.getTime()) ? row.date : date.toLocaleDateString();
         return label + " · " + Number(row.views).toLocaleString() + " page views";
