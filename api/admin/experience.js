@@ -33,6 +33,9 @@ function validate(body) {
     category: cleanText(body?.category, 120),
     orgUrl: cleanText(body?.orgUrl, 500),
     description: cleanText(body?.description, 2000),
+    caseStudyOverview: cleanText(body?.caseStudyOverview, 2000),
+    caseStudyResponsibilities: cleanText(body?.caseStudyResponsibilities, 2000),
+    caseStudyOutcomes: cleanText(body?.caseStudyOutcomes, 2000),
     period: cleanText(body?.period, 120),
     role: cleanText(body?.role, 160),
     imageKey: cleanText(body?.imageKey, 80),
@@ -75,11 +78,11 @@ export default async function handler(req, res) {
       const id = slugify(cleanText(req.body?.id, 80) || item.title) || `work-${Date.now()}`;
       const inserted = await sql`
         INSERT INTO portfolio_experience
-          (id, title, status, category, org_url, description, period, role, image_key, image_path, sort_order)
+          (id, title, status, category, org_url, description, case_study_overview, case_study_responsibilities, case_study_outcomes, period, role, image_key, image_path, sort_order)
         VALUES
           (${id}, ${item.title}, ${item.status}, ${item.category}, ${item.orgUrl},
-           ${item.description}, ${item.period}, ${item.role}, ${item.imageKey},
-           ${item.imagePath}, ${item.sortOrder})
+           ${item.description}, ${item.caseStudyOverview}, ${item.caseStudyResponsibilities}, ${item.caseStudyOutcomes},
+           ${item.period}, ${item.role}, ${item.imageKey}, ${item.imagePath}, ${item.sortOrder})
         RETURNING id
       `;
       return sendJson(res, 201, { ok: true, id: inserted[0].id });
@@ -95,6 +98,9 @@ export default async function handler(req, res) {
         UPDATE portfolio_experience SET
           title = ${item.title}, status = ${item.status}, category = ${item.category},
           org_url = ${item.orgUrl}, description = ${item.description},
+          case_study_overview = ${item.caseStudyOverview},
+          case_study_responsibilities = ${item.caseStudyResponsibilities},
+          case_study_outcomes = ${item.caseStudyOutcomes},
           period = ${item.period}, role = ${item.role}, image_key = ${item.imageKey},
           image_path = ${item.imagePath}, sort_order = ${item.sortOrder}, updated_at = NOW()
         WHERE id = ${id}
