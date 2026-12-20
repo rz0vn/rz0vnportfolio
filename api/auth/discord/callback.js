@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const savedState = cookies.rz0vn_oauth_state;
-  const nextPath = cookies.rz0vn_oauth_next === "/admin" ? "/admin" : "/";
+  const nextPath = cookies.rz0vn_oauth_next === "/admin" ? "/admin" : "/#vouches";
   clearCookie(res, "rz0vn_oauth_state");
   clearCookie(res, "rz0vn_oauth_next");
 
